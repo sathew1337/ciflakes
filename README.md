@@ -1,0 +1,350 @@
+# ciflakes
+
+[![npm](https://img.shields.io/npm/v/ciflakes)](https://www.npmjs.com/package/ciflakes)
+[![CI](https://github.com/sathew1337/ciflakes/actions/workflows/ci.yml/badge.svg)](https://github.com/sathew1337/ciflakes/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![flaky CI](https://raw.githubusercontent.com/sathew1337/ciflakes/badges/flaky.svg)](https://github.com/sathew1337/ciflakes/issues?q=label%3Aciflakes)
+
+Find the GitHub Actions jobs that fail, get re-run, and pass on the same commit, and see how much CI time they cost.
+
+ciflakes reads the run history your repository already has. You don't need to add config, create an account or change your workflows.
+
+> **Status:** early development. The commands below describe the planned 0.1.0 release and don't work yet.
+
+```sh
+npx ciflakes owner/repo
+```
+
+<!-- TODO before release: record with `vhs docs/demo.tape`. Scene: type `npx ciflakes acme/webapp`, progress bar, table appears with the worst job in red, summary line highlighted, then `--badge flaky.svg`. About 10 seconds, under 2 MB. -->
+![ciflakes demo](docs/demo.gif)
+
+<!-- TODO before release: replace this block with real output from a public repository and name the repository and the date. -->
+```
+ciflakes · acme/webapp · last 30 days · 2,140 workflow runs
+
+Flaky jobs (failed, then passed on the same commit)
+  job                              flaky    reruns    wasted
+  e2e (chromium, shard 2/4)        11.4%       38    14h 22m
+  integration / postgres            6.1%       19     5h 48m
+  unit (node 22)                    1.2%        4       31m
+
+Total   61 reruns · 20h 41m of runner time · median 23 min until someone clicked "Re-run"
+```
+
+## Contents
+
+- [Why](#why)
+- [Install](#install)
+- [Quick start](#quick-start)
+- [How ciflakes decides a job is flaky](#how-ciflakes-decides-a-job-is-flaky)
+- [Examples](#examples)
+- [GitHub Action](#github-action)
+- [Configuration](#configuration)
+- [Rate limits and caching](#rate-limits-and-caching)
+- [What ciflakes does not do](#what-ciflakes-does-not-do)
+- [FAQ](#faq)
+- [Contributing](#contributing)
+- [License](#license)
+
+## Why
+
+When CI goes red, someone has to answer one question: is this a real failure or did it just fail again? Most teams answer it by clicking "Re-run failed jobs" and waiting. The Actions tab won't show you how often that happens, which jobs cause it, or how many runner hours it eats.
+
+ciflakes answers that from data you already have:
+
+- which jobs failed and then passed without any change to the code
+- how often each of them does it
+- how many runner minutes the failed attempts took
+- how long people waited before re-running
+
+## Install
+
+You need Node.js 22 or newer.
+
+Run it without installing:
+
+```sh
+npx ciflakes owner/repo
+```
+
+Or install it globally:
+
+```sh
+npm install -g ciflakes
+```
+
+ciflakes needs a GitHub token to get a usable rate limit. If you have the [GitHub CLI](https://cli.github.com) and you're logged in, ciflakes picks up its token automatically. Otherwise, set `GITHUB_TOKEN`:
+
+```sh
+export GITHUB_TOKEN=ghp_...   # a classic token with no scopes works for public repositories
+```
+
+For private repositories, the token needs read access to Actions on that repository. A fine-grained token with "Actions: Read-only" is enough.
+
+Without a token ciflakes still runs, but GitHub allows 60 requests per hour, which covers only a small repository or a short period.
+
+## Quick start
+
+```sh
+# Last 30 days of your repository
+npx ciflakes my-org/my-repo
+
+# Only the main CI workflow, last 14 days
+npx ciflakes my-org/my-repo --workflow ci.yml --days 14
+
+# Inside a cloned repository, the owner/repo argument can be left out
+cd my-repo && npx ciflakes
+```
+
+The first run on a busy repository can take a minute or two. Later runs read most responses from the local cache and finish in seconds.
+
+## How ciflakes decides a job is flaky
+
+A job counts as flaky when it fails and then passes **on the same commit**. ciflakes looks for two patterns:
+
+1. **Re-run of the same workflow run.** Attempt 1 of a job ends in `failure` or `timed_out`, and a later attempt of the same run ends in `success`. This is what happens when someone clicks "Re-run failed jobs".
+2. **Another run on the same commit.** Two runs of the same workflow, triggered by the same event, on the same `head_sha`. The earlier one has a failed job, and the later one has the same job passing. This is what happens when someone re-triggers a workflow manually or pushes the same commit again.
+
+An event is counted once even when it matches both patterns.
+
+What is not counted:
+
+- `cancelled`, `skipped` and `startup_failure` results
+- jobs that failed in every attempt, which are real failures
+- a push run and a pull request run on the same commit, because they are different events and can legitimately behave differently
+
+Jobs are matched by their full name, including matrix values, so `test (node 20)` and `test (node 22)` are reported separately.
+
+The numbers in the report:
+
+| Column | Meaning |
+|---|---|
+| `flaky` | Flaky failures of this job divided by all executions of this job in the period |
+| `reruns` | Number of times a failed attempt of this job was followed by a passing one |
+| `wasted` | Total duration of the failed attempts that later passed |
+| `median ... until "Re-run"` | Median time between the end of a failed attempt and the start of the next attempt |
+
+ciflakes can't tell a flaky test from a flaky runner, network or third-party service. All of them show up as flaky jobs, and in each case the time is still wasted.
+
+## Examples
+
+Machine-readable output:
+
+```sh
+npx ciflakes my-org/my-repo --json > flaky.json
+```
+
+<!-- TODO before release: replace with real --json output and keep this shape in sync with src/types.ts. -->
+```json
+{
+  "repo": "my-org/my-repo",
+  "since": "2026-11-09T00:00:00Z",
+  "until": "2026-12-09T00:00:00Z",
+  "runs": 2140,
+  "jobs": [
+    {
+      "name": "e2e (chromium, shard 2/4)",
+      "workflow": "ci.yml",
+      "executions": 333,
+      "flakyFailures": 38,
+      "flakyRate": 0.114,
+      "wastedSeconds": 51720
+    }
+  ],
+  "totals": {
+    "reruns": 61,
+    "wastedSeconds": 74460,
+    "medianWaitSeconds": 1380
+  }
+}
+```
+
+Markdown, for pasting into an issue or a team chat:
+
+```sh
+npx ciflakes my-org/my-repo --markdown | pbcopy
+```
+
+Compare with the previous period of the same length:
+
+```sh
+npx ciflakes my-org/my-repo --trend
+```
+
+A badge for your README:
+
+```sh
+npx ciflakes my-org/my-repo --badge flaky.svg
+```
+
+The badge shows the share of job executions that were flaky failures. Below 1% it's green, up to 5% it's yellow, and above 5% it's red.
+
+Only show jobs that were re-run at least 3 times:
+
+```sh
+npx ciflakes my-org/my-repo --min-reruns 3
+```
+
+## GitHub Action
+
+The same package runs as an Action in two modes.
+
+### `report`: a weekly issue
+
+Creates an issue labelled `ciflakes` with the report. Later runs update the same issue instead of opening a new one.
+
+```yaml
+# .github/workflows/ciflakes-report.yml
+name: Flaky CI report
+on:
+  schedule:
+    - cron: "0 7 * * 1"   # Mondays 07:00 UTC
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: sathew1337/ciflakes@v1
+        with:
+          mode: report
+          days: 7
+```
+
+### `annotate`: a note on pull requests
+
+When a workflow fails on a pull request and the failed job has been flaky in the last 30 days, ciflakes leaves one comment on the pull request:
+
+> `e2e (chromium, shard 2/4)` failed here. It failed and then passed on the same commit 12 times in the last 30 days, so this may not be caused by your change. [Flaky CI report](#)
+
+If the failed job has no flaky history, ciflakes stays silent. If a later run fails again, ciflakes updates its existing comment instead of adding a new one.
+
+```yaml
+# .github/workflows/ciflakes-annotate.yml
+name: Flaky CI note
+on:
+  workflow_run:
+    workflows: ["CI"]        # the name of the workflow to watch
+    types: [completed]
+
+permissions:
+  actions: read
+  pull-requests: write
+
+jobs:
+  annotate:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: sathew1337/ciflakes@v1
+        with:
+          mode: annotate
+```
+
+ciflakes never checks out or runs code from the pull request. It only reads run metadata through the API, so it is safe to use with `workflow_run` on pull requests from forks.
+
+### Action inputs
+
+| Input | Default | Description |
+|---|---|---|
+| `mode` | `report` | `report` or `annotate` |
+| `days` | `30` | Length of the period to analyse |
+| `workflow` | all | Limit to one workflow file name, for example `ci.yml` |
+| `min-reruns` | `1` | Hide jobs re-run fewer times than this |
+| `label` | `ciflakes` | Label of the report issue (`report` mode) |
+| `token` | `${{ github.token }}` | Token used for API calls |
+
+The default `GITHUB_TOKEN` allows 1,000 API requests per hour per repository. That is enough for a weekly report on most repositories. For very busy repositories, use `days: 7` or pass a token with a higher limit.
+
+## Configuration
+
+ciflakes has no config file. Everything is set by flags or environment variables.
+
+| Flag | Default | Description |
+|---|---|---|
+| `[owner/repo]` | from `git remote` | Repository to analyse |
+| `--days <n>` | `30` | Length of the period, counted back from now |
+| `--workflow <file>` | all | Only this workflow, for example `ci.yml` |
+| `--branch <name>` | all | Only runs on this branch |
+| `--min-reruns <n>` | `1` | Hide jobs re-run fewer times than this |
+| `--trend` | off | Also fetch the previous period and show the change |
+| `--json` | off | Print JSON instead of the table |
+| `--markdown` | off | Print a Markdown table |
+| `--badge <file>` | off | Write an SVG badge to this file |
+| `--token <token>` | see below | GitHub token |
+| `--no-cache` | off | Ignore and don't write the local cache |
+| `--verbose` | off | Print request counts and cache hits to stderr |
+
+The token is taken from the first of these that is set: `--token`, `GITHUB_TOKEN`, `GH_TOKEN`, or `gh auth token`.
+
+| Variable | Description |
+|---|---|
+| `GITHUB_TOKEN`, `GH_TOKEN` | GitHub token |
+| `CIFLAKES_CACHE_DIR` | Cache location, default `~/.cache/ciflakes` |
+| `NO_COLOR` | Disable colours |
+
+## Rate limits and caching
+
+To keep the number of requests low, ciflakes:
+
+- lists workflow runs one day at a time (the API returns at most 1,000 runs per filtered query)
+- fetches job details only for runs that were re-run or that share a commit with a run that had a different result
+- caches every response under `~/.cache/ciflakes` and sends conditional requests with `If-None-Match`. GitHub doesn't count `304 Not Modified` responses to authenticated requests against your rate limit.
+- never asks again about completed runs older than 7 days
+
+Run with `--verbose` to see how many requests were made and how many came from the cache.
+
+## What ciflakes does not do
+
+- It doesn't find flaky **tests** inside a job, only flaky **jobs**. Test-level detection needs JUnit reports or log parsing and is planned.
+- It supports GitHub Actions only.
+- It doesn't re-run, skip or quarantine anything. It only reads and reports.
+- It doesn't calculate costs in money. Runner prices differ by runner type and plan, so the report shows time.
+- It doesn't send data anywhere except `api.github.com`. There is no telemetry.
+
+## FAQ
+
+**Does it work on repositories I don't own?**
+Yes, on any public repository. Run history of public repositories is public. For private repositories you need a token with read access to Actions.
+
+**Why does my number differ from what I see in the Actions tab?**
+Runs that were still in progress when ciflakes fetched data are skipped. Cancelled runs are ignored. Push and pull request runs on the same commit aren't compared with each other. Run with `--verbose` and `--json` to see what was counted.
+
+**A job failed because of a GitHub outage. Is that flaky?**
+ciflakes counts it, because the job failed and then passed on the same commit. It can't tell why the job failed. If an outage dominates one week, shorten the period with `--days`.
+
+**Does it slow down my CI?**
+No. The CLI runs on your machine. The Action runs as a separate workflow after your CI finishes and only makes API calls.
+
+**Is it safe to run `annotate` on pull requests from forks?**
+The Action reads run metadata through the API and doesn't check out or execute any code from the pull request. Keep the permissions from the example above, and don't add a checkout step to that workflow.
+
+**Can I use it with GitHub Enterprise Server?**
+Not yet.
+
+**How long does the first run take?**
+It depends on how many runs the repository has. A repository with a few hundred runs a month finishes in seconds. One with thousands of runs can take a few minutes the first time. Later runs mostly read from the cache.
+
+**Where is the cache and how do I clear it?**
+In `~/.cache/ciflakes` (or `CIFLAKES_CACHE_DIR`). Delete the folder to clear it, or run once with `--no-cache`.
+
+## Contributing
+
+Issues and pull requests are welcome. If ciflakes marks a job as flaky when it isn't, or misses one, please open an issue with the repository, the run URL and what you expected. Those reports make the detection rules better.
+
+```sh
+git clone https://github.com/sathew1337/ciflakes
+cd ciflakes
+npm install
+npm test          # runs against recorded API responses, no network needed
+npm run build
+node dist/cli.js owner/repo
+```
+
+## License
+
+[MIT](LICENSE)

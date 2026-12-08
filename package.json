@@ -1,0 +1,42 @@
+{
+  "name": "ciflakes",
+  "version": "0.0.1",
+  "description": "Find the GitHub Actions jobs that fail, get re-run, and pass on the same commit, and see how much CI time they cost.",
+  "keywords": [
+    "github-actions",
+    "ci",
+    "flaky",
+    "flaky-tests",
+    "cli"
+  ],
+  "homepage": "https://github.com/sathew1337/ciflakes#readme",
+  "bugs": "https://github.com/sathew1337/ciflakes/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sathew1337/ciflakes.git"
+  },
+  "license": "MIT",
+  "author": "sathew1337",
+  "type": "module",
+  "bin": {
+    "ciflakes": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsup": "^9.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
