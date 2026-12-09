@@ -31,7 +31,8 @@
     "build": "tsup",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "record": "esbuild scripts/record.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/ciflakes/record.mjs --log-level=warning && node node_modules/.cache/ciflakes/record.mjs"
   },
   "devDependencies": {
     "@octokit/core": "^7.0.8",
@@ -40,6 +41,7 @@
     "@octokit/plugin-throttling": "^11.0.5",
     "@octokit/request-error": "^7.1.2",
     "@types/node": "^22.20.7",
+    "esbuild": "^0.28.2",
     "tsup": "^9.0.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

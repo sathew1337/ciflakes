@@ -120,8 +120,17 @@ async function writeEntry(file: string, entry: Entry): Promise<void> {
   }
 }
 
+/**
+ * A built Response has an empty `url`, but Octokit's paginate reads it, so
+ * set it to the address the response belongs to.
+ */
+export function withUrl(response: Response, url: string): Response {
+  Object.defineProperty(response, "url", { value: url });
+  return response;
+}
+
 function fromEntry(entry: Entry): Response {
-  return new Response(entry.body, { status: 200, headers: entry.headers });
+  return withUrl(new Response(entry.body, { status: 200, headers: entry.headers }), entry.url);
 }
 
 /**
@@ -176,7 +185,10 @@ export function createCachedFetch(opts: CachedFetchOptions): {
       if (v !== null) kept[h] = v;
     }
     await writeEntry(file, { url: url.href, etag, headers: kept, body, finalAfter });
-    return new Response(text, { status: response.status, statusText: response.statusText, headers: response.headers });
+    return withUrl(
+      new Response(text, { status: response.status, statusText: response.statusText, headers: response.headers }),
+      response.url || url.href,
+    );
   };
 
   return { fetch: cachedFetch, stats };
