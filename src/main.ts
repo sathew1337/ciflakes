@@ -7,6 +7,7 @@ import { formatRepo, parseRepo } from "./repo.js";
 import { cancelledBeforePass, findFlakes, findTimeouts } from "./detect.js";
 import { fetchJobs, selectRuns } from "./jobs.js";
 import { computeMetrics, type JobMetrics } from "./metrics.js";
+import { renderReport } from "./report.js";
 import { fetchRuns } from "./runs.js";
 import { resolveToken, type ResolvedToken } from "./token.js";
 
@@ -25,6 +26,10 @@ export interface Io {
   isTTY?: boolean;
   /** Injected in tests. */
   homedir?: () => string;
+  /** Whether stdout is a terminal; colors are used only then. */
+  stdoutIsTTY?: boolean;
+  /** Terminal width, when stdout is a terminal. */
+  columns?: number;
 }
 
 export const HELP = `ciflakes ${pkg.version}
@@ -102,8 +107,27 @@ export async function run(argv: string[], io: Io): Promise<number> {
     return debugRuns(repo, days, token, { cache: !values["no-cache"], verbose: !!values.verbose }, io);
   }
 
-  io.stderr("Analysis is not implemented yet. This is a placeholder release.\n");
-  return 1;
+  if (positionals.length > 1) {
+    io.stderr(`Expected one repository, got ${positionals.length}.\nRun "ciflakes --help" for usage.\n`);
+    return 2;
+  }
+  const repo = parseRepo(positionals[0]!);
+  if (!repo) {
+    io.stderr(`"${positionals[0]}" is not a repository. Use owner/repo or a GitHub URL.\n`);
+    return 2;
+  }
+  return report(repo, days, token, { cache: !values["no-cache"], verbose: !!values.verbose }, io);
+}
+
+/**
+ * Colors follow https://no-color.org and FORCE_COLOR, and are otherwise on
+ * only when stdout is a terminal, so `ciflakes x | cat` stays plain.
+ */
+export function useColor(io: Pick<Io, "env" | "stdoutIsTTY">): boolean {
+  if (io.env.NO_COLOR) return false;
+  const force = io.env.FORCE_COLOR;
+  if (force !== undefined && force !== "") return force !== "0" && force !== "false";
+  return !!io.stdoutIsTTY;
 }
 
 const MAX_DAYS = 400;
@@ -147,35 +171,62 @@ function cacheReport(requests: number, stats: CacheStats | undefined, dir: strin
   );
 }
 
-async function debugRuns(
-  repo: { owner: string; repo: string },
-  days: number,
-  token: ResolvedToken,
-  opts: RunOptions,
-  io: Io,
-): Promise<number> {
-  const { client, stats, dir } = clientFor(token, opts, io);
+type RepoRef = { owner: string; repo: string };
+
+/** Fetches runs, jobs and annotations for the period and works out the flakes and metrics. */
+async function analyze(client: ReturnType<typeof clientFor>["client"], repo: RepoRef, days: number, io: Io) {
   const until = io.now?.() ?? new Date();
   const since = new Date(until.getTime() - days * 86_400_000);
+  const result = await fetchRuns(client, repo, {
+    since,
+    until,
+    onProgress: io.isTTY
+      ? (p) => io.stderr(`\r\x1b[KFetching runs: ${p.windowsDone}/${p.windowsTotal} periods, ${p.runs} runs`)
+      : undefined,
+  });
+  const selected = selectRuns(result.runs);
+  const jobs = await fetchJobs(client, repo, selected, {
+    onProgress: io.isTTY
+      ? (done, total) => io.stderr(`\r\x1b[KFetching jobs: ${done}/${total} runs`)
+      : undefined,
+  });
+  if (io.isTTY) io.stderr("\r\x1b[KChecking timeouts");
+  const timeouts = await findTimeouts(client, repo, cancelledBeforePass(selected, jobs.jobs));
+  if (io.isTTY) io.stderr("\r\x1b[K");
+  const flakes = findFlakes(selected, jobs.jobs, timeouts.timedOut);
+  const metrics = computeMetrics(result.runs, jobs.jobs, flakes);
+  return { since, until, result, selected, jobs, timeouts, flakes, metrics };
+}
+
+function truncatedWarning(io: Io) {
+  io.stderr("Some minutes had more than 1,000 runs, so the list is incomplete.\n");
+}
+
+async function report(repo: RepoRef, days: number, token: ResolvedToken, opts: RunOptions, io: Io): Promise<number> {
+  const { client, stats, dir } = clientFor(token, opts, io);
   try {
-    const result = await fetchRuns(client, repo, {
-      since,
-      until,
-      onProgress: io.isTTY
-        ? (p) => io.stderr(`\r\x1b[KFetching runs: ${p.windowsDone}/${p.windowsTotal} periods, ${p.runs} runs`)
-        : undefined,
-    });
-    const selected = selectRuns(result.runs);
-    const jobs = await fetchJobs(client, repo, selected, {
-      onProgress: io.isTTY
-        ? (done, total) => io.stderr(`\r\x1b[KFetching jobs: ${done}/${total} runs`)
-        : undefined,
-    });
+    const a = await analyze(client, repo, days, io);
+    io.stdout(
+      renderReport(
+        { repo: formatRepo(repo), days, runs: a.result.runs.length, metrics: a.metrics },
+        { color: useColor(io), width: io.stdoutIsTTY ? io.columns : undefined },
+      ),
+    );
+    if (opts.verbose) io.stderr(cacheReport(a.result.requests + a.jobs.requests + a.timeouts.requests, stats, dir));
+    if (a.result.truncated) truncatedWarning(io);
+    return 0;
+  } catch (err) {
     if (io.isTTY) io.stderr("\r\x1b[K");
-    const timeouts = await findTimeouts(client, repo, cancelledBeforePass(selected, jobs.jobs));
-    const flakes = findFlakes(selected, jobs.jobs, timeouts.timedOut);
+    io.stderr(`${describeError(err, token.source)}\n`);
+    return 1;
+  }
+}
+
+async function debugRuns(repo: RepoRef, days: number, token: ResolvedToken, opts: RunOptions, io: Io): Promise<number> {
+  const { client, stats, dir } = clientFor(token, opts, io);
+  try {
+    const { since, until, result, selected, jobs, timeouts, flakes, metrics } = await analyze(client, repo, days, io);
     const crossRun = flakes.filter((f) => f.rule === "cross-run").length;
-    const metrics = computeMetrics(result.runs, jobs.jobs, flakes);
     const t = metrics.totals;
     const row = (m: JobMetrics) =>
       `  ${minutes(m.wastedMs)} min  ${m.flakyFailures}/${m.executions} (${(m.rate * 100).toFixed(1)}%)  ` +
@@ -204,9 +255,7 @@ async function debugRuns(
     );
     const total = result.requests + jobs.requests + timeouts.requests;
     if (opts.verbose) io.stderr(cacheReport(total, stats, dir));
-    if (result.truncated) {
-      io.stderr("Some minutes had more than 1,000 runs, so the list is incomplete.\n");
-    }
+    if (result.truncated) truncatedWarning(io);
     return 0;
   } catch (err) {
     if (io.isTTY) io.stderr("\r\x1b[K");

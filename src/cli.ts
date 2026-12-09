@@ -5,4 +5,6 @@ process.exitCode = await run(process.argv.slice(2), {
   stderr: (text) => process.stderr.write(text),
   env: process.env,
   isTTY: process.stderr.isTTY,
+  stdoutIsTTY: process.stdout.isTTY,
+  columns: process.stdout.columns,
 });
