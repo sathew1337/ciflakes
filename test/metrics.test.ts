@@ -167,11 +167,30 @@ describe("computeMetrics", () => {
     expect(m.aggregates).toEqual([]);
   });
 
+  it("leaves out pull request title and label checks, but not the same names on push", () => {
+    const pr = (id: number) => mkRun(id, { runAttempt: 2, event: "pull_request" });
+    const m = metricsFor(
+      [pr(1), pr(2), mkRun(3, { runAttempt: 2, name: "Labels" })],
+      [
+        job(1, "pull-request-title-check", 1, "failure", 0, 0.1),
+        job(1, "pull-request-title-check", 2, "success", 1, 1.1),
+        job(2, "test", 1, "failure", 0, 5),
+        job(2, "test", 2, "success", 6, 11),
+        job(3, "sync", 1, "failure", 0, 2),
+        job(3, "sync", 2, "success", 3, 5),
+      ],
+    );
+    expect(m.prChecks.map((j) => j.job)).toEqual(["pull-request-title-check"]);
+    expect(m.jobs.map((j) => j.job)).toEqual(["test", "sync"]);
+    expect(m.totals.flakyFailures).toBe(2);
+  });
+
   it("gives no median when there are no flakes", () => {
     const m = metricsFor([mkRun(1)], []);
     expect(m).toEqual({
       jobs: [],
       aggregates: [],
+      prChecks: [],
       totals: { flakes: 0, flakyFailures: 0, retries: 0, wastedMs: 0, medianRetryDelayMs: null },
     });
   });

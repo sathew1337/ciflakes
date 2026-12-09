@@ -48,6 +48,12 @@ export interface Metrics {
    * `totals`.
    */
   aggregates: JobMetrics[];
+  /**
+   * Pull request checks of the title, labels or commit message convention.
+   * A re-run reads the PR as it is now, so it passes once someone fixes the
+   * title even though the code didn't change. Left out like `aggregates`.
+   */
+  prChecks: JobMetrics[];
   totals: Totals;
 }
 
@@ -99,6 +105,15 @@ function followsOtherFailure(failed: Job, attemptJobs: Job[]): boolean {
   };
   if (!others.some((j) => BAD.has(j.conclusion ?? "") && finishedBefore(j))) return false;
   return others.every(finishedBefore) || duration(failed) < SUMMARY_MAX_MS;
+}
+
+const PR_EVENTS = new Set(["pull_request", "pull_request_target"]);
+/** Names of jobs and workflows that check PR metadata rather than code. */
+const PR_CHECK_NAME = /\b(titles?|labels?|labell?ing|semantic|conventional)\b/i;
+
+/** Whether all of a job's flakes are in PR runs of a job that checks the PR title or labels. */
+function isPrCheck(workflow: string, job: string, flakes: Flake[]): boolean {
+  return PR_CHECK_NAME.test(`${workflow} / ${job}`) && flakes.every((f) => PR_EVENTS.has(f.run.event));
 }
 
 function median(values: number[]): number | null {
@@ -196,11 +211,14 @@ export function computeMetrics(
 
   const jobs: JobMetrics[] = [];
   const aggregates: JobMetrics[] = [];
+  const prChecks: JobMetrics[] = [];
   const counted: Flake[] = [];
   for (const { metrics, secondary, flakes: own } of byJob.values()) {
     metrics.rate = metrics.executions > 0 ? metrics.flakyFailures / metrics.executions : 0;
     if (secondary === metrics.flakyFailures) {
       aggregates.push(metrics);
+    } else if (isPrCheck(metrics.workflow, metrics.job, own)) {
+      prChecks.push(metrics);
     } else {
       jobs.push(metrics);
       counted.push(...own);
@@ -210,6 +228,7 @@ export function computeMetrics(
     b.wastedMs - a.wastedMs || b.flakyFailures - a.flakyFailures || a.workflow.localeCompare(b.workflow) || a.job.localeCompare(b.job);
   jobs.sort(order);
   aggregates.sort(order);
+  prChecks.sort(order);
 
   // Each retry is the attempt (or later run) that passed after a failure.
   const retries = new Set<string>();
@@ -228,6 +247,7 @@ export function computeMetrics(
   return {
     jobs,
     aggregates,
+    prChecks,
     totals: {
       flakes: counted.length,
       flakyFailures: jobs.reduce((n, j) => n + j.flakyFailures, 0),

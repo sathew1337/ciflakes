@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { JobMetrics, Metrics } from "../src/metrics.js";
-import { formatDuration, formatRate, renderReport, truncateMiddle } from "../src/report.js";
+import { formatDuration, formatRate, renderMarkdown, renderReport, truncateMiddle } from "../src/report.js";
 import { capture } from "./helpers.js";
 import { fixtureFetch, loadFixture } from "./fixture.js";
 
@@ -25,10 +25,11 @@ function jm(job: string, wastedMin: number, failures: number, executions: number
   };
 }
 
-function metrics(jobs: JobMetrics[], aggregates: JobMetrics[] = []): Metrics {
+function metrics(jobs: JobMetrics[], aggregates: JobMetrics[] = [], prChecks: JobMetrics[] = []): Metrics {
   return {
     jobs,
     aggregates,
+    prChecks,
     totals: {
       flakes: jobs.reduce((n, j) => n + j.flakes, 0),
       flakyFailures: jobs.reduce((n, j) => n + j.flakyFailures, 0),
@@ -132,8 +133,32 @@ describe("renderReport", () => {
       "acme/app · last 7 days · 812 runs\n\n" +
         "No flaky jobs: no job failed and then passed on the same commit in 812 runs.\n",
     );
+    const leftOut = renderReport(
+      { repo: "acme/app", days: 7, runs: 812, metrics: metrics([], [jm("all checks passed", 1, 1, 10)]) },
+      { color: false },
+    );
+    expect(leftOut).toContain("No flaky jobs in 812 runs, apart from the jobs below.\n\nLeft out 1 summary job");
     const noRuns = renderReport({ repo: "acme/app", days: 1, runs: 0, metrics: metrics([]) }, { color: false });
     expect(noRuns).toBe("acme/app · last 1 day · 0 runs\n\nNo workflow runs in the last 1 day.\n");
+  });
+});
+
+describe("left out jobs", () => {
+  it("names pull request checks of the title or labels", () => {
+    const out = renderReport(
+      { repo: "acme/app", days: 30, runs: 10, metrics: metrics([jm("lint", 1, 1, 10)], [], [jm("pr-title", 0.1, 2, 50)]) },
+      { color: false },
+    );
+    expect(out).toContain(
+      "Left out 1 pull request check of the title or labels, which pass on a re-run\nonce the pull request is fixed: CI / pr-title.",
+    );
+  });
+});
+
+describe("renderMarkdown", () => {
+  it("escapes pipes in job names so the table stays whole", () => {
+    const out = renderMarkdown({ repo: "acme/app", days: 30, runs: 10, metrics: metrics([jm("a | b", 1, 1, 10)]), minReruns: 1 });
+    expect(out).toContain("| CI / a \\| b | 1m | 1 | 10 | 10.0% |  |");
   });
 });
 
