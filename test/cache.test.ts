@@ -221,6 +221,17 @@ describe("--verbose and --no-cache", () => {
   });
 });
 
+describe("annotations", () => {
+  it("are kept for good once stored", async () => {
+    const url = "https://api.github.com/repos/o/r/check-runs/5/annotations";
+    const server = etagServer({ body: [{ message: "x" }], etag: '"a"' });
+    const dir = tempCacheDir();
+    await createCachedFetch({ dir, fetch: server.fetch, now }).fetch(url);
+    await createCachedFetch({ dir, fetch: server.fetch, now }).fetch(url);
+    expect(server.seen).toHaveLength(1);
+  });
+});
+
 describe("broken responses", () => {
   it("does not store a 200 with an empty body, and ignores such an entry on disk", async () => {
     const empty: typeof globalThis.fetch = async () =>

@@ -14,7 +14,8 @@ describe("debug runs", () => {
     expect(r.stdout).toContain("period: 2026-12-01T00:00:00.000Z .. 2026-12-04T00:00:00.000Z\n");
     expect(r.stdout).toContain("runs: 72 (1 not completed)\n");
     expect(r.stdout).toContain("runs with re-runs or mixed results: 0\n");
-    expect(r.stdout).toContain("requests: 3 for runs, 0 for jobs (0% of the run count)\n");
+    expect(r.stdout).toContain("requests: 3 for runs, 0 for jobs (0% of the run count), 0 for annotations\n");
+    expect(r.stdout).toContain("re-run flakes: 0 in 0 runs, 0 of them timeouts\n");
     expect(r.stderr).toBe("");
   });
 
