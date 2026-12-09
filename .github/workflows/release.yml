@@ -1,0 +1,41 @@
+name: Release
+
+# Publishes to npm when a GitHub release is published. npm trusts this
+# workflow as a trusted publisher (set up in the package's settings on
+# npmjs.com), so no token is stored in the repository, and the package
+# gets a provenance statement linking it to this run.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Tag matches the version
+        run: test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+
+      - run: npm ci
+
+      # prepublishOnly runs the type check, the tests and the build.
+      - name: Trusted publishing needs npm 11.5.1 or newer
+        run: npm install -g npm@^11.5.1
+
+      - name: Action bundle is up to date
+        run: npm run build && git diff --exit-code -- action/
+
+      - run: npm publish --provenance --access public
