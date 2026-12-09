@@ -2,6 +2,8 @@ import { parseArgs } from "node:util";
 import pkg from "../package.json" with { type: "json" };
 import { describeError } from "./errors.js";
 import { createClient, getRateLimit } from "./github.js";
+import { formatRepo, parseRepo } from "./repo.js";
+import { fetchRuns } from "./runs.js";
 import { resolveToken, type ResolvedToken } from "./token.js";
 
 export interface Io {
@@ -15,6 +17,8 @@ export interface Io {
   now?: () => Date;
   /** Injected in tests to skip retry waits. */
   retryDelayMs?: number;
+  /** Progress is drawn only when stderr is a terminal. */
+  isTTY?: boolean;
 }
 
 export const HELP = `ciflakes ${pkg.version}
@@ -25,6 +29,7 @@ Usage
   ciflakes [owner/repo] [options]
 
 Options
+  --days <n>       How many days back to look (default: 30)
   --token <token>  GitHub token (default: GITHUB_TOKEN, GH_TOKEN or \`gh auth token\`)
   -h, --help       Show this help
   -v, --version    Show the version
@@ -43,6 +48,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
         help: { type: "boolean", short: "h" },
         version: { type: "boolean", short: "v" },
         token: { type: "string" },
+        days: { type: "string" },
       },
     });
   } catch (err) {
@@ -62,6 +68,12 @@ export async function run(argv: string[], io: Io): Promise<number> {
     return 0;
   }
 
+  const days = parseDays(values.days);
+  if (days === undefined) {
+    io.stderr(`--days must be a whole number from 1 to ${MAX_DAYS}.\n`);
+    return 2;
+  }
+
   const token = resolveToken({ flag: values.token, env: io.env, ghToken: io.ghToken });
   if (token.source === "none") io.stderr(NO_TOKEN_WARNING);
 
@@ -70,17 +82,76 @@ export async function run(argv: string[], io: Io): Promise<number> {
     return debugRate(token, io);
   }
 
+  // Hidden helper for checking run counts against the Actions tab.
+  if (positionals[0] === "debug" && positionals[1] === "runs") {
+    const repo = parseRepo(positionals[2] ?? "");
+    if (!repo) {
+      io.stderr("Usage: ciflakes debug runs <owner/repo> [--days <n>]\n");
+      return 2;
+    }
+    return debugRuns(repo, days, token, io);
+  }
+
   io.stderr("Analysis is not implemented yet. This is a placeholder release.\n");
   return 1;
 }
 
-async function debugRate(token: ResolvedToken, io: Io): Promise<number> {
-  const client = createClient({
+const MAX_DAYS = 400;
+
+function parseDays(value: string | undefined): number | undefined {
+  if (value === undefined) return 30;
+  if (!/^\d+$/.test(value)) return undefined;
+  const n = Number(value);
+  return n >= 1 && n <= MAX_DAYS ? n : undefined;
+}
+
+function clientFor(token: ResolvedToken, io: Io) {
+  return createClient({
     token: token.token,
     fetch: io.fetch,
-    warn: (m) => io.stderr(`${m}\n`),
+    warn: (m) => io.stderr(`${io.isTTY ? "\r\x1b[K" : ""}${m}\n`),
     retryDelayMs: io.retryDelayMs,
   });
+}
+
+async function debugRuns(
+  repo: { owner: string; repo: string },
+  days: number,
+  token: ResolvedToken,
+  io: Io,
+): Promise<number> {
+  const client = clientFor(token, io);
+  const until = io.now?.() ?? new Date();
+  const since = new Date(until.getTime() - days * 86_400_000);
+  try {
+    const result = await fetchRuns(client, repo, {
+      since,
+      until,
+      onProgress: io.isTTY
+        ? (p) => io.stderr(`\r\x1b[KFetching runs: ${p.windowsDone}/${p.windowsTotal} periods, ${p.runs} runs`)
+        : undefined,
+    });
+    if (io.isTTY) io.stderr("\r\x1b[K");
+    const inProgress = result.runs.filter((r) => r.status !== "completed").length;
+    io.stdout(
+      `repo: ${formatRepo(repo)}\n` +
+        `period: ${since.toISOString()} .. ${until.toISOString()}\n` +
+        `runs: ${result.runs.length} (${inProgress} not completed)\n` +
+        `requests: ${result.requests}\n`,
+    );
+    if (result.truncated) {
+      io.stderr("Some minutes had more than 1,000 runs, so the list is incomplete.\n");
+    }
+    return 0;
+  } catch (err) {
+    if (io.isTTY) io.stderr("\r\x1b[K");
+    io.stderr(`${describeError(err, token.source)}\n`);
+    return 1;
+  }
+}
+
+async function debugRate(token: ResolvedToken, io: Io): Promise<number> {
+  const client = clientFor(token, io);
   try {
     const rate = await getRateLimit(client);
     const now = io.now?.() ?? new Date();
