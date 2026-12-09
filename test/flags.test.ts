@@ -175,6 +175,8 @@ describe("--help", () => {
       "--min-reruns",
       "--json",
       "--markdown",
+      "--trend",
+      "--badge",
       "--token",
       "--no-cache",
       "--verbose",
