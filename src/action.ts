@@ -1,14 +1,16 @@
-import { appendFile } from "node:fs/promises";
+import { appendFile, readFile } from "node:fs/promises";
 import pkg from "../package.json" with { type: "json" };
 import { analyzeRepo, UsageError } from "./analyze.js";
+import { annotate, AnnotateError, type WorkflowRunEvent } from "./annotate.js";
 import { stripHints } from "./cache.js";
 import { describeError } from "./errors.js";
 import { createClient, type Client } from "./github.js";
 import { parseRepo, type Repo } from "./repo.js";
 import { renderMarkdown } from "./report.js";
 
-/** Hidden in the issue body, so later runs find the issue they wrote. */
-export const REPORT_MARKER = "<!-- ciflakes-report -->";
+import { REPORT_MARKER } from "./markers.js";
+
+export { REPORT_MARKER };
 export const ISSUE_TITLE = "Flaky CI report";
 
 export interface ActionDeps {
@@ -18,6 +20,8 @@ export interface ActionDeps {
   now?: () => Date;
   log?: (line: string) => void;
   appendFile?: (path: string, data: string) => Promise<void>;
+  /** Reads the event payload at GITHUB_EVENT_PATH. */
+  readFile?: (path: string) => Promise<string>;
   retryDelayMs?: number;
   /** Space out writes the way GitHub asks; tests turn this off. */
   spaceWrites?: boolean;
@@ -41,7 +45,8 @@ function wholeNumber(value: string, name: string, min: number, max: number, fall
 /**
  * Runs the Action and returns the exit code. Mode "report" analyses the
  * repository and keeps one open issue with the label up to date: it edits
- * the issue an earlier run opened, or opens one when there is none.
+ * the issue an earlier run opened, or opens one when there is none. Mode
+ * "annotate" comments on a pull request when a failed job has been flaky.
  */
 export async function runAction(deps: ActionDeps): Promise<number> {
   const { env } = deps;
@@ -51,8 +56,7 @@ export async function runAction(deps: ActionDeps): Promise<number> {
 
   try {
     const mode = getInput(env, "mode") || "report";
-    if (mode === "annotate") throw new InputError("The annotate mode is not available yet. Use mode: report.");
-    if (mode !== "report") throw new InputError(`The mode input must be "report" or "annotate", not "${mode}".`);
+    if (mode !== "report" && mode !== "annotate") throw new InputError(`The mode input must be "report" or "annotate", not "${mode}".`);
 
     const token = getInput(env, "token") || env.GITHUB_TOKEN || "";
     if (!token) throw new InputError("No token. Pass one with the token input, or leave it out to use github.token.");
@@ -70,6 +74,29 @@ export async function runAction(deps: ActionDeps): Promise<number> {
       retryDelayMs: deps.retryDelayMs,
       spaceWrites: deps.spaceWrites,
     });
+
+    if (mode === "annotate") {
+      const read = deps.readFile ?? ((path: string) => readFile(path, "utf8"));
+      const event = env.GITHUB_EVENT_PATH ? (JSON.parse(await read(env.GITHUB_EVENT_PATH)) as WorkflowRunEvent) : {};
+      const result = await annotate({
+        client,
+        repo,
+        days,
+        label,
+        eventName: env.GITHUB_EVENT_NAME,
+        event,
+        now: deps.now?.() ?? new Date(),
+        log,
+      });
+      if (result.body && env.GITHUB_STEP_SUMMARY) await append(env.GITHUB_STEP_SUMMARY, result.body);
+      if (env.GITHUB_OUTPUT) {
+        await append(
+          env.GITHUB_OUTPUT,
+          `flaky-jobs=${result.flaky.map((f) => f.name).join(", ")}\ncomment-url=${result.comments[0]?.url ?? ""}\n`,
+        );
+      }
+      return 0;
+    }
 
     log(`Analysing ${repo.owner}/${repo.repo}, last ${days} days.`);
     const a = await analyzeRepo(client, repo, days, {
@@ -122,7 +149,7 @@ export async function runAction(deps: ActionDeps): Promise<number> {
     if (a.result.truncated) log("::warning::Some minutes had more than 1,000 runs, so the list is incomplete.");
     return 0;
   } catch (err) {
-    if (err instanceof InputError || err instanceof UsageError) {
+    if (err instanceof InputError || err instanceof UsageError || err instanceof AnnotateError) {
       error(err.message);
     } else if ((err as { status?: number }).status === 403 || (err as { status?: number }).status === 404) {
       // describeError covers rate limits; other refusals here are missing permissions.

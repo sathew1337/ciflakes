@@ -167,7 +167,6 @@ describe("report mode", () => {
 describe("inputs", () => {
   it.each([
     [{ mode: "nope" }, 'The mode input must be "report" or "annotate", not "nope".'],
-    [{ mode: "annotate" }, "The annotate mode is not available yet. Use mode: report."],
     [{ days: "0" }, 'The days input must be a whole number from 1 to 400, not "0".'],
     [{ days: "7d" }, 'The days input must be a whole number from 1 to 400, not "7d".'],
   ])("%o is refused", async (inputs, message) => {
