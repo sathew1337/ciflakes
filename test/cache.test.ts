@@ -220,3 +220,80 @@ describe("--verbose and --no-cache", () => {
     expect(readdirSync(dir)).toEqual([]);
   });
 });
+
+describe("broken responses", () => {
+  it("does not store a 200 with an empty body, and ignores such an entry on disk", async () => {
+    const empty: typeof globalThis.fetch = async () =>
+      new Response("", { status: 200, headers: { "content-type": "application/json", etag: '"e"' } });
+    const dir = tempCacheDir();
+    await createCachedFetch({ dir, fetch: empty, now }).fetch(TODAY);
+    expect(readdirSync(dir)).toEqual([]);
+
+    // An entry written by an older version with an empty body.
+    const server = etagServer({ body: { total_count: 0, workflow_runs: [] }, etag: '"e"' });
+    const good = createCachedFetch({ dir, fetch: server.fetch, now });
+    await good.fetch(TODAY);
+    const file = entryPath(dir, new URL(TODAY))!;
+    const { gzipSync } = await import("node:zlib");
+    writeFileSync(file, gzipSync(JSON.stringify({ url: TODAY, etag: '"e"', headers: {}, body: "", finalAfter: null })));
+    const again = createCachedFetch({ dir, fetch: server.fetch, now });
+    expect(await (await again.fetch(TODAY)).json()).toEqual({ total_count: 0, workflow_runs: [] });
+    expect(server.seen.at(-1)!.ifNoneMatch).toBeNull();
+  });
+});
+
+describe("jobs of a completed run", () => {
+  const JOBS = "https://api.github.com/repos/o/r/actions/runs/7/jobs?filter=all&per_page=50&page=1";
+  const jobsBody = (status = "completed") => ({
+    total_count: 1,
+    jobs: [{ id: 1, run_id: 7, run_attempt: 1, name: "test", status, conclusion: status === "completed" ? "success" : null, completed_at: "2026-12-09T10:00:00Z" }],
+  });
+  const get = (c: ReturnType<typeof createCachedFetch>, state: string) =>
+    c.fetch(JOBS, { headers: { "x-ciflakes-run-state": state } });
+
+  it("are taken from disk while the run state stays the same", async () => {
+    const server = etagServer({ body: jobsBody(), etag: '"j1"' });
+    const dir = tempCacheDir();
+    await get(createCachedFetch({ dir, fetch: server.fetch, now }), "1:2026-12-09T10:01:00Z:completed");
+    const second = createCachedFetch({ dir, fetch: server.fetch, now });
+    await get(second, "1:2026-12-09T10:01:00Z:completed");
+    expect(server.seen).toHaveLength(1);
+    expect(second.stats.fresh).toBe(1);
+  });
+
+  it("are asked about again after a re-run changes the state", async () => {
+    const server = etagServer({ body: jobsBody(), etag: '"j1"' });
+    const dir = tempCacheDir();
+    await get(createCachedFetch({ dir, fetch: server.fetch, now }), "1:2026-12-09T10:01:00Z:completed");
+    await get(createCachedFetch({ dir, fetch: server.fetch, now }), "2:2026-12-09T11:00:00Z:completed");
+    expect(server.seen.map((s) => s.ifNoneMatch)).toEqual([null, '"j1"']);
+    // The 304 stored the new state, so the third call stays on disk.
+    await get(createCachedFetch({ dir, fetch: server.fetch, now }), "2:2026-12-09T11:00:00Z:completed");
+    expect(server.seen).toHaveLength(2);
+  });
+
+  it("are not kept by state while a job or the run is still running", async () => {
+    const server = etagServer({ body: jobsBody("in_progress"), etag: '"j1"' });
+    const dir = tempCacheDir();
+    await get(createCachedFetch({ dir, fetch: server.fetch, now }), "1:2026-12-09T10:01:00Z:completed");
+    await get(createCachedFetch({ dir, fetch: server.fetch, now }), "1:2026-12-09T10:01:00Z:completed");
+    const done = etagServer({ body: jobsBody(), etag: '"j2"' });
+    const d2 = tempCacheDir();
+    await get(createCachedFetch({ dir: d2, fetch: done.fetch, now }), "1:2026-12-09T10:01:00Z:in_progress");
+    await get(createCachedFetch({ dir: d2, fetch: done.fetch, now }), "1:2026-12-09T10:01:00Z:in_progress");
+    expect(server.seen).toHaveLength(2);
+    expect(done.seen).toHaveLength(2);
+  });
+
+  it("never sends the state header to GitHub", async () => {
+    const sent: (string | null)[] = [];
+    const fetch: typeof globalThis.fetch = async (input, init) => {
+      sent.push(new Request(input, init).headers.get("x-ciflakes-run-state"));
+      return new Response(JSON.stringify(jobsBody()), { headers: { "content-type": "application/json", etag: '"x"' } });
+    };
+    await get(createCachedFetch({ dir: tempCacheDir(), fetch, now }), "1:a:completed");
+    const { stripHints } = await import("../src/cache.js");
+    await stripHints(fetch)(JOBS, { headers: { "x-ciflakes-run-state": "1:a:completed" } });
+    expect(sent).toEqual([null, null]);
+  });
+});

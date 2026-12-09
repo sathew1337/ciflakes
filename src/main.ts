@@ -1,9 +1,10 @@
 import { parseArgs } from "node:util";
 import pkg from "../package.json" with { type: "json" };
-import { cacheDir, createCachedFetch, type CacheStats } from "./cache.js";
+import { cacheDir, createCachedFetch, stripHints, type CacheStats } from "./cache.js";
 import { describeError } from "./errors.js";
 import { createClient, getRateLimit } from "./github.js";
 import { formatRepo, parseRepo } from "./repo.js";
+import { fetchJobs, selectRuns } from "./jobs.js";
 import { fetchRuns } from "./runs.js";
 import { resolveToken, type ResolvedToken } from "./token.js";
 
@@ -118,14 +119,15 @@ interface RunOptions {
 }
 
 function clientFor(token: ResolvedToken, opts: RunOptions, io: Io) {
-  const baseFetch = io.fetch ?? globalThis.fetch;
+  // stripHints sits right above the network, under the cache.
+  const baseFetch = stripHints(io.fetch ?? globalThis.fetch);
   const dir = cacheDir(io.env, io.homedir);
   const cached = opts.cache
     ? createCachedFetch({ dir, fetch: baseFetch, now: () => io.now?.() ?? new Date() })
     : undefined;
   const client = createClient({
     token: token.token,
-    fetch: cached?.fetch ?? io.fetch,
+    fetch: cached?.fetch ?? baseFetch,
     warn: (m) => io.stderr(`${io.isTTY ? "\r\x1b[K" : ""}${m}\n`),
     retryDelayMs: io.retryDelayMs,
   });
@@ -161,15 +163,25 @@ async function debugRuns(
         ? (p) => io.stderr(`\r\x1b[KFetching runs: ${p.windowsDone}/${p.windowsTotal} periods, ${p.runs} runs`)
         : undefined,
     });
+    const selected = selectRuns(result.runs);
+    const jobs = await fetchJobs(client, repo, selected, {
+      onProgress: io.isTTY
+        ? (done, total) => io.stderr(`\r\x1b[KFetching jobs: ${done}/${total} runs`)
+        : undefined,
+    });
     if (io.isTTY) io.stderr("\r\x1b[K");
     const inProgress = result.runs.filter((r) => r.status !== "completed").length;
+    const jobCount = [...jobs.jobs.values()].reduce((n, js) => n + js.length, 0);
+    const share = result.runs.length === 0 ? 0 : Math.round((jobs.requests / result.runs.length) * 100);
     io.stdout(
       `repo: ${formatRepo(repo)}\n` +
         `period: ${since.toISOString()} .. ${until.toISOString()}\n` +
         `runs: ${result.runs.length} (${inProgress} not completed)\n` +
-        `requests: ${result.requests}\n`,
+        `runs with re-runs or mixed results: ${selected.length}\n` +
+        `jobs: ${jobCount}\n` +
+        `requests: ${result.requests} for runs, ${jobs.requests} for jobs (${share}% of the run count)\n`,
     );
-    if (opts.verbose) io.stderr(cacheReport(result.requests, stats, dir));
+    if (opts.verbose) io.stderr(cacheReport(result.requests + jobs.requests, stats, dir));
     if (result.truncated) {
       io.stderr("Some minutes had more than 1,000 runs, so the list is incomplete.\n");
     }

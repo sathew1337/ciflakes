@@ -99,3 +99,25 @@ describe("ciflakes debug rate", () => {
     expect(n).toBe(3);
   });
 });
+
+describe("empty answers from GitHub", () => {
+  it("retries a 200 with an empty body", async () => {
+    let calls = 0;
+    const fetch: typeof globalThis.fetch = async () => {
+      calls++;
+      const body = calls === 1 ? "" : JSON.stringify({ resources: { core: { limit: 5000, remaining: 4999, reset: 0 } } });
+      return new Response(body, { status: 200, headers: { "content-type": "application/json" } });
+    };
+    const r = await capture(["debug", "rate"], { fetch, env: { GITHUB_TOKEN: "t" } });
+    expect(r.code).toBe(0);
+    expect(calls).toBe(2);
+  });
+
+  it("reports it after the retries run out", async () => {
+    const fetch: typeof globalThis.fetch = async () =>
+      new Response("", { status: 200, headers: { "content-type": "application/json" } });
+    const r = await capture(["debug", "rate"], { fetch, env: { GITHUB_TOKEN: "t" } });
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain("GitHub returned 502");
+  });
+});

@@ -3,6 +3,7 @@ import { paginateRest } from "@octokit/plugin-paginate-rest";
 import { retry } from "@octokit/plugin-retry";
 import { throttling } from "@octokit/plugin-throttling";
 import pkg from "../package.json" with { type: "json" };
+import { withUrl } from "./cache.js";
 
 const ClientClass = Octokit.plugin(throttling, retry, paginateRest);
 export type Client = InstanceType<typeof ClientClass>;
@@ -19,11 +20,44 @@ export interface ClientOptions {
   retryDelayMs?: number;
 }
 
+/**
+ * GitHub now and then answers 200 with an empty body (seen on the jobs
+ * endpoint of astral-sh/ruff, December 2026). Turn that, and any body that is
+ * not JSON, into a 502, so the request is retried instead of passing an empty
+ * value on.
+ */
+export function checkedFetch(base: typeof globalThis.fetch): typeof globalThis.fetch {
+  return async (input, init) => {
+    const response = await base(input, init);
+    if (response.status !== 200 || !response.headers.get("content-type")?.includes("json")) return response;
+    const text = await response.text();
+    let ok = text.trim() !== "";
+    if (ok) {
+      try {
+        JSON.parse(text);
+      } catch {
+        ok = false;
+      }
+    }
+    const url = response.url || new Request(input, init).url;
+    if (!ok) {
+      return withUrl(
+        new Response(JSON.stringify({ message: "GitHub sent an empty or broken response" }), {
+          status: 502,
+          headers: { "content-type": "application/json" },
+        }),
+        url,
+      );
+    }
+    return withUrl(new Response(text, { status: 200, statusText: response.statusText, headers: response.headers }), url);
+  };
+}
+
 export function createClient(opts: ClientOptions): Client {
   return new ClientClass({
     auth: opts.token,
     userAgent: `ciflakes/${pkg.version}`,
-    request: opts.fetch ? { fetch: opts.fetch } : undefined,
+    request: { fetch: checkedFetch(opts.fetch ?? globalThis.fetch) },
     log: { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} },
     throttle: {
       onRateLimit: (retryAfter, _options, _octokit, retryCount) => {

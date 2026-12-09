@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { withUrl } from "../src/cache.js";
@@ -27,8 +28,13 @@ export function loadFixture(file: string): Fixture {
  * A fetch that answers only from the fixture. A request that was not
  * recorded fails the test instead of reaching the network.
  */
-export function fixtureFetch(fixture: Fixture, missing: string[] = []): typeof globalThis.fetch {
+export function fixtureFetch(
+  fixture: Fixture,
+  missing: string[] = [],
+  sent: Request[] = [],
+): typeof globalThis.fetch {
   return async (input, init) => {
+    sent.push(new Request(input, init));
     const key = fixtureKey(new URL(new Request(input, init).url));
     if (!(key in fixture.responses)) {
       missing.push(key);
@@ -38,7 +44,12 @@ export function fixtureFetch(fixture: Fixture, missing: string[] = []): typeof g
       });
     }
     const body = fixture.responses[key];
-    const headers: Record<string, string> = { "content-type": "application/json" };
+    // An ETag from the body, so the disk cache can revalidate like with GitHub.
+    const etag = `"${createHash("sha1").update(JSON.stringify(body)).digest("hex")}"`;
+    if (new Request(input, init).headers.get("if-none-match") === etag) {
+      return withUrl(new Response(null, { status: 304, headers: { etag } }), new Request(input, init).url);
+    }
+    const headers: Record<string, string> = { "content-type": "application/json", etag };
     // Paginated endpoints: point to the next page like GitHub's Link header does.
     const url = new URL(new Request(input, init).url);
     const total = (body as { total_count?: number }).total_count;

@@ -35,6 +35,30 @@ interface Entry {
   body: string;
   /** Epoch ms after which the entry may be used without asking GitHub, or null. */
   finalAfter: number | null;
+  /** For jobs: the run state the page was stored for, see RUN_STATE_HEADER. */
+  runState?: string;
+}
+
+/**
+ * Request header that fetchJobs sets to the run's attempt, status and
+ * updated_at. It never reaches GitHub. Jobs of a completed run change only
+ * when the run is re-run, which changes that state, so a stored page with all
+ * jobs completed and the same state is used without asking.
+ */
+export const RUN_STATE_HEADER = "x-ciflakes-run-state";
+
+/**
+ * Removes ciflakes' own request headers. Wrap the fetch that talks to the
+ * network with it: the cache, which sits above, still has to see them.
+ */
+export function stripHints(base: typeof globalThis.fetch): typeof globalThis.fetch {
+  return async (input, init) => {
+    const request = new Request(input, init);
+    if (!request.headers.has(RUN_STATE_HEADER)) return base(request);
+    const headers = new Headers(request.headers);
+    headers.delete(RUN_STATE_HEADER);
+    return base(new Request(request, { headers }));
+  };
 }
 
 /** CIFLAKES_CACHE_DIR, then $XDG_CACHE_HOME/ciflakes, then ~/.cache/ciflakes. */
@@ -46,6 +70,7 @@ export function cacheDir(env: Record<string, string | undefined>, home: () => st
 
 const REPO_PATH = /^\/repos\/([^/]+)\/([^/]+)\//;
 const RUNS_PATH = /^\/repos\/[^/]+\/[^/]+\/actions\/runs$/;
+const JOBS_PATH = /^\/repos\/[^/]+\/[^/]+\/actions\/runs\/\d+\/jobs$/;
 
 /** Where a URL is stored, or undefined for URLs that are not cached. */
 export function entryPath(dir: string, url: URL): string | undefined {
@@ -100,10 +125,52 @@ export function prepareRuns(url: URL, text: string): { body: string; finalAfter:
   return { body, finalAfter };
 }
 
+const JOB_FIELDS = [
+  "id",
+  "run_id",
+  "run_attempt",
+  "workflow_name",
+  "head_sha",
+  "head_branch",
+  "name",
+  "status",
+  "conclusion",
+  "created_at",
+  "started_at",
+  "completed_at",
+  "html_url",
+];
+const STEP_FIELDS = ["number", "name", "status", "conclusion", "started_at", "completed_at"];
+
+const pick = (o: Json, fields: string[]): Json =>
+  Object.fromEntries(fields.filter((f) => f in o).map((f) => [f, o[f]]));
+
+/**
+ * Shrinks a page of jobs for storage. Steps are kept only for jobs that did
+ * not pass. The page is final a week after its last job completed, if every
+ * job has completed.
+ */
+export function prepareJobs(text: string): { body: string; finalAfter: number | null } {
+  const data = JSON.parse(text) as { total_count: number; jobs: Json[] };
+  const jobs = data.jobs.map((j) => ({
+    ...pick(j, JOB_FIELDS),
+    ...(j.conclusion === "success" || j.conclusion === "skipped"
+      ? {}
+      : { steps: ((j.steps as Json[] | undefined) ?? []).map((st) => pick(st, STEP_FIELDS)) }),
+  }));
+  const body = JSON.stringify({ total_count: data.total_count, jobs });
+  const allDone = data.jobs.length > 0 && data.jobs.every((j) => j.status === "completed");
+  const last = Math.max(...data.jobs.map((j) => Date.parse(String(j.completed_at))));
+  const finalAfter = allDone && Number.isFinite(last) ? last + IMMUTABLE_AFTER_MS : null;
+  return { body, finalAfter };
+}
+
 async function readEntry(file: string): Promise<Entry | undefined> {
   try {
     const raw = await gunzipAsync(await readFile(file));
-    return JSON.parse(raw.toString("utf8")) as Entry;
+    const entry = JSON.parse(raw.toString("utf8")) as Entry;
+    JSON.parse(entry.body); // an entry without a usable body counts as missing
+    return entry;
   } catch {
     return undefined; // missing or damaged: treat as not cached
   }
@@ -150,18 +217,31 @@ export function createCachedFetch(opts: CachedFetchOptions): {
     const file = request.method === "GET" ? entryPath(opts.dir, url) : undefined;
     if (!file) return opts.fetch(request);
 
+    const runState = request.headers.get(RUN_STATE_HEADER) ?? undefined;
     const entry = await readEntry(file);
-    if (entry && entry.url === url.href && entry.finalAfter !== null && opts.now().getTime() >= entry.finalAfter) {
-      stats.fresh++;
-      return fromEntry(entry);
+    if (entry && entry.url === url.href) {
+      const final = entry.finalAfter !== null && opts.now().getTime() >= entry.finalAfter;
+      const sameRun = runState !== undefined && entry.runState === runState;
+      if (final || sameRun) {
+        stats.fresh++;
+        return fromEntry(entry);
+      }
     }
 
     const headers = new Headers(request.headers);
+    headers.delete(RUN_STATE_HEADER);
     if (entry?.etag) headers.set("if-none-match", entry.etag);
     const response = await opts.fetch(new Request(request, { headers }));
 
+    // Jobs pages: remember the run state only when every job has completed
+    // (prepareJobs gives finalAfter only then) and the run itself is done.
+    const keepState = (finalAfter: number | null) =>
+      runState !== undefined && finalAfter !== null && runState.endsWith(":completed") ? runState : undefined;
+
     if (response.status === 304 && entry) {
       stats.revalidated++;
+      const state = keepState(entry.finalAfter);
+      if (state && entry.runState !== state) await writeEntry(file, { ...entry, runState: state });
       return fromEntry(entry);
     }
 
@@ -170,21 +250,29 @@ export function createCachedFetch(opts: CachedFetchOptions): {
     if (response.status !== 200 || !etag) return response;
 
     const text = await response.text();
+    try {
+      JSON.parse(text);
+    } catch {
+      // Never store a body that can't be read back; pass it on unchanged.
+      return withUrl(
+        new Response(text, { status: response.status, statusText: response.statusText, headers: response.headers }),
+        response.url || url.href,
+      );
+    }
     let body = text;
     let finalAfter: number | null = null;
-    if (RUNS_PATH.test(url.pathname)) {
-      try {
-        ({ body, finalAfter } = prepareRuns(url, text));
-      } catch {
-        // Unexpected shape: store it as is.
-      }
+    try {
+      if (RUNS_PATH.test(url.pathname)) ({ body, finalAfter } = prepareRuns(url, text));
+      else if (JOBS_PATH.test(url.pathname)) ({ body, finalAfter } = prepareJobs(text));
+    } catch {
+      // Unexpected shape: store it as is.
     }
     const kept: Record<string, string> = {};
     for (const h of KEPT_HEADERS) {
       const v = response.headers.get(h);
       if (v !== null) kept[h] = v;
     }
-    await writeEntry(file, { url: url.href, etag, headers: kept, body, finalAfter });
+    await writeEntry(file, { url: url.href, etag, headers: kept, body, finalAfter, runState: keepState(finalAfter) });
     return withUrl(
       new Response(text, { status: response.status, statusText: response.statusText, headers: response.headers }),
       response.url || url.href,
