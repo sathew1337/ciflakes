@@ -1,6 +1,5 @@
 # ciflakes
 
-[![npm](https://img.shields.io/npm/v/ciflakes)](https://www.npmjs.com/package/ciflakes)
 [![CI](https://github.com/sathew1337/ciflakes/actions/workflows/ci.yml/badge.svg)](https://github.com/sathew1337/ciflakes/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -8,11 +7,7 @@ Find the GitHub Actions jobs that fail, get re-run, and pass on the same commit,
 
 ciflakes reads the run history your repository already has. You don't need to add config, create an account or change your workflows.
 
-```sh
-npx ciflakes owner/repo
-```
-
-> **Not on npm yet.** Version 0.1.0 is next. Until then, run it from a clone, as shown in [Install](#install).
+> **Not released yet.** This project has not published anything to npm, so don't run `npx ciflakes` until version 0.1.0 is released from this repository. Until then, run it from a clone, as shown in [Install](#install).
 
 ![ciflakes running on vitejs/vite](docs/demo.gif)
 
@@ -80,9 +75,9 @@ npm run build
 node dist/cli.js vitejs/vite
 ```
 
-Everywhere below, `npx ciflakes` stands for `node dist/cli.js` run in that folder.
+Everywhere below, `npx ciflakes` stands for `node dist/cli.js` run in the cloned `ciflakes` folder. `npm install` may warn that install scripts of `esbuild` and `fsevents` are not allowed; the build works anyway.
 
-Once it is on npm, run it without installing:
+Once 0.1.0 is released from this repository, you can run it without installing:
 
 ```sh
 npx ciflakes owner/repo
@@ -213,7 +208,7 @@ For [ciflakes-sandbox](https://github.com/sathew1337/ciflakes-sandbox), on 9 Dec
 Markdown, for pasting into an issue or a team chat:
 
 ```sh
-npx ciflakes my-org/my-repo --markdown | pbcopy
+npx ciflakes my-org/my-repo --markdown | pbcopy    # macOS; on Linux use xclip or wl-copy
 ```
 
 Compare wasted time with the previous period of the same length:
