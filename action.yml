@@ -7,7 +7,7 @@ branding:
 
 inputs:
   mode:
-    description: "report: open or update an issue with the flaky jobs. annotate: not available yet."
+    description: "report: open or update an issue with the flaky jobs. annotate: on a failed workflow_run of a pull request, comment when the failed jobs have been flaky."
     default: report
   days:
     description: Length of the period to analyse, in days.
@@ -22,7 +22,7 @@ inputs:
     description: Label of the report issue. The issue is found by this label.
     default: ciflakes
   token:
-    description: Token for API calls. Needs actions read and issues write.
+    description: "Token for API calls. report needs actions: read and issues: write; annotate needs actions: read and pull-requests: write."
     default: ${{ github.token }}
 
 outputs:
@@ -34,6 +34,10 @@ outputs:
     description: Number of flaky failures in the period.
   wasted-seconds:
     description: Runner time spent on flaky failures, in seconds.
+  flaky-jobs:
+    description: "annotate: the failed jobs that have been flaky, separated by commas."
+  comment-url:
+    description: "annotate: link to the pull request comment, when one was written."
 
 runs:
   using: node24

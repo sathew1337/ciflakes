@@ -1349,7 +1349,7 @@ var require_light = __commonJS({
 });
 
 // src/action.ts
-import { appendFile } from "fs/promises";
+import { appendFile, readFile as readFile2 } from "fs/promises";
 
 // package.json
 var package_default = {
@@ -1912,6 +1912,139 @@ async function analyzeRepo(client, repo, days, { filter = {}, until, checkWorkfl
   const flakes = findFlakes(selected, jobs.jobs, timeouts.timedOut);
   const metrics = computeMetrics(runs, jobs.jobs, flakes);
   return { since, until, result, runs, selected, jobs, timeouts, flakes, metrics };
+}
+
+// src/markers.ts
+var REPORT_MARKER = "<!-- ciflakes-report -->";
+var annotateMarker = (workflowId) => `<!-- ciflakes-annotate:${workflowId} -->`;
+
+// src/annotate.ts
+var AnnotateError = class extends Error {
+};
+var times = (n) => n === 1 ? "once" : n === 2 ? "twice" : `${n} times`;
+async function annotate(ctx) {
+  const { client, repo, log } = ctx;
+  const none = { flaky: [], comments: [], body: null };
+  if (ctx.eventName !== "workflow_run") {
+    throw new AnnotateError(
+      `The annotate mode runs on workflow_run events, not ${ctx.eventName ?? "this event"}. See the README for the workflow to use.`
+    );
+  }
+  const run = ctx.event.workflow_run;
+  if (!run) throw new AnnotateError("The event has no workflow_run.");
+  if (run.conclusion !== "failure") {
+    log(`${run.name} ended with ${run.conclusion ?? "no conclusion"}, so there is nothing to check.`);
+    return none;
+  }
+  const prs = await pullRequestsFor(client, repo, run);
+  if (prs.length === 0) {
+    log(`${run.name} did not run for an open pull request, so there is nowhere to comment.`);
+    return none;
+  }
+  const jobs = await client.paginate("GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}/jobs", {
+    owner: repo.owner,
+    repo: repo.repo,
+    run_id: run.id,
+    attempt_number: run.run_attempt,
+    per_page: 100
+  });
+  const failed = [...new Set(jobs.filter((j) => j.conclusion === "failure").map((j) => j.name))];
+  if (failed.length === 0) {
+    log("No job failed in this attempt.");
+    return none;
+  }
+  log(`Failed: ${failed.join(", ")}. Looking at the last ${ctx.days} days of ${run.name}.`);
+  const a = await analyzeRepo(client, repo, ctx.days, {
+    until: ctx.now,
+    filter: { workflows: [run.path] },
+    checkWorkflow: false
+  });
+  const flaky = failed.map((name) => ({ name, metrics: a.metrics.jobs.find((m) => m.workflowId === run.workflow_id && m.job === name) })).filter((f) => !!f.metrics && f.metrics.flakyFailures > 0);
+  if (flaky.length === 0) {
+    log("None of the failed jobs failed and then passed in that time, so this looks like a real failure. No comment.");
+    return none;
+  }
+  const report = await reportIssueUrl(client, repo, ctx.label);
+  const body = commentBody(run, flaky, ctx.days, report);
+  const comments = [];
+  for (const pr of prs) {
+    try {
+      comments.push({ pr, ...await upsertComment(client, repo, pr, annotateMarker(run.workflow_id), body) });
+    } catch (err) {
+      const status = err.status;
+      if (status === 403 || status === 404) {
+        throw new AnnotateError(
+          `Could not comment on pull request #${pr} (${status}). Add "pull-requests: write" to the job's permissions.`
+        );
+      }
+      throw err;
+    }
+  }
+  for (const c of comments) log(`${c.created ? "Commented on" : "Updated the comment on"} #${c.pr}: ${c.url}`);
+  return { flaky, comments, body };
+}
+function commentBody(run, flaky, days, reportUrl) {
+  const lines = flaky.map(({ name, metrics: m }) => {
+    const latest = m.lastFailureUrl ? ` [Latest flaky failure](${m.lastFailureUrl}).` : "";
+    return `\`${name}\` failed here. It failed and then passed on the same commit ${times(m.flakyFailures)} in ${days === 1 ? "the last day" : `the last ${days} days`}, so this may not be caused by your change.${latest}`;
+  });
+  const footer = `<sub>ciflakes on [${run.name}, attempt ${run.run_attempt}](${run.html_url}).` + (reportUrl ? ` [Flaky CI report](${reportUrl}).` : "") + ` This comment is edited when the workflow fails again.</sub>`;
+  return `${lines.join("\n\n")}
+
+${footer}
+
+${annotateMarker(run.workflow_id)}
+`;
+}
+async function pullRequestsFor(client, repo, run) {
+  if (run.pull_requests && run.pull_requests.length > 0) return run.pull_requests.map((p) => p.number);
+  const open = await client.paginate("GET /repos/{owner}/{repo}/pulls", {
+    owner: repo.owner,
+    repo: repo.repo,
+    state: "open",
+    per_page: 100
+  });
+  return open.filter((p) => p.head.sha === run.head_sha).map((p) => p.number);
+}
+async function reportIssueUrl(client, repo, label) {
+  try {
+    const { data } = await client.request("GET /repos/{owner}/{repo}/issues", {
+      owner: repo.owner,
+      repo: repo.repo,
+      labels: label,
+      state: "open",
+      per_page: 100
+    });
+    const issue = data.find((i) => !i.pull_request && (i.body ?? "").includes(REPORT_MARKER));
+    return issue?.html_url ?? null;
+  } catch {
+    return null;
+  }
+}
+async function upsertComment(client, repo, pr, marker, body) {
+  const comments = await client.paginate("GET /repos/{owner}/{repo}/issues/{issue_number}/comments", {
+    owner: repo.owner,
+    repo: repo.repo,
+    issue_number: pr,
+    per_page: 100
+  });
+  const mine = comments.find((c) => (c.body ?? "").includes(marker));
+  if (mine) {
+    const { data: data2 } = await client.request("PATCH /repos/{owner}/{repo}/issues/comments/{comment_id}", {
+      owner: repo.owner,
+      repo: repo.repo,
+      comment_id: mine.id,
+      body
+    });
+    return { url: data2.html_url, created: false };
+  }
+  const { data } = await client.request("POST /repos/{owner}/{repo}/issues/{issue_number}/comments", {
+    owner: repo.owner,
+    repo: repo.repo,
+    issue_number: pr,
+    body
+  });
+  return { url: data.html_url, created: true };
 }
 
 // node_modules/@octokit/request-error/dist-src/index.js
@@ -4022,7 +4155,6 @@ function renderMarkdown(input, limit = DEFAULT_LIMIT) {
 }
 
 // src/action.ts
-var REPORT_MARKER = "<!-- ciflakes-report -->";
 var ISSUE_TITLE = "Flaky CI report";
 function getInput(env, name) {
   return (env[`INPUT_${name.replace(/ /g, "_").toUpperCase()}`] ?? "").trim();
@@ -4044,8 +4176,7 @@ async function runAction(deps) {
   const error = (message) => log(`::error::${message.replace(/\r?\n/g, "%0A")}`);
   try {
     const mode = getInput(env, "mode") || "report";
-    if (mode === "annotate") throw new InputError("The annotate mode is not available yet. Use mode: report.");
-    if (mode !== "report") throw new InputError(`The mode input must be "report" or "annotate", not "${mode}".`);
+    if (mode !== "report" && mode !== "annotate") throw new InputError(`The mode input must be "report" or "annotate", not "${mode}".`);
     const token = getInput(env, "token") || env.GITHUB_TOKEN || "";
     if (!token) throw new InputError("No token. Pass one with the token input, or leave it out to use github.token.");
     const repo = parseRepo(env.GITHUB_REPOSITORY ?? "");
@@ -4061,6 +4192,30 @@ async function runAction(deps) {
       retryDelayMs: deps.retryDelayMs,
       spaceWrites: deps.spaceWrites
     });
+    if (mode === "annotate") {
+      const read = deps.readFile ?? ((path) => readFile2(path, "utf8"));
+      const event = env.GITHUB_EVENT_PATH ? JSON.parse(await read(env.GITHUB_EVENT_PATH)) : {};
+      const result = await annotate({
+        client,
+        repo,
+        days,
+        label,
+        eventName: env.GITHUB_EVENT_NAME,
+        event,
+        now: deps.now?.() ?? /* @__PURE__ */ new Date(),
+        log
+      });
+      if (result.body && env.GITHUB_STEP_SUMMARY) await append(env.GITHUB_STEP_SUMMARY, result.body);
+      if (env.GITHUB_OUTPUT) {
+        await append(
+          env.GITHUB_OUTPUT,
+          `flaky-jobs=${result.flaky.map((f) => f.name).join(", ")}
+comment-url=${result.comments[0]?.url ?? ""}
+`
+        );
+      }
+      return 0;
+    }
     log(`Analysing ${repo.owner}/${repo.repo}, last ${days} days.`);
     const a = await analyzeRepo(client, repo, days, {
       until: deps.now?.() ?? /* @__PURE__ */ new Date(),
@@ -4108,7 +4263,7 @@ wasted-seconds=${Math.round(a.metrics.totals.wastedMs / 1e3)}
     if (a.result.truncated) log("::warning::Some minutes had more than 1,000 runs, so the list is incomplete.");
     return 0;
   } catch (err) {
-    if (err instanceof InputError || err instanceof UsageError) {
+    if (err instanceof InputError || err instanceof UsageError || err instanceof AnnotateError) {
       error(err.message);
     } else if (err.status === 403 || err.status === 404) {
       const message = describeError(err, "GITHUB_TOKEN");
