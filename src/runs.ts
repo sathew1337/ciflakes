@@ -109,8 +109,9 @@ function toRun(r: ApiRun): WorkflowRun {
  * Lists every workflow run created in [since, until).
  *
  * The API stops paginating after 1,000 results per filtered query, so the
- * period is split into UTC days, and any window that still reports more than
- * 1,000 runs is halved until it fits.
+ * period is split into whole UTC days, and any window that still reports more
+ * than 1,000 runs is halved until it fits. Runs outside [since, until) are
+ * dropped afterwards.
  */
 export async function fetchRuns(
   client: Client,
@@ -119,10 +120,14 @@ export async function fetchRuns(
 ): Promise<FetchRunsResult> {
   const limit = createLimiter(opts.concurrency ?? 4);
   const byId = new Map<number, WorkflowRun>();
-  // created_at has second precision, so windows start and end on whole seconds.
-  const since = new Date(Math.floor(opts.since.getTime() / 1000) * 1000);
-  const until = new Date(Math.floor(opts.until.getTime() / 1000) * 1000);
-  const days = dayWindows(since, until);
+  // Whole UTC days are fetched and trimmed afterwards, so the same day always
+  // gives the same request URLs and the disk cache can answer them.
+  const sinceMs = opts.since.getTime();
+  const untilMs = opts.until.getTime();
+  const days = dayWindows(
+    new Date(Math.floor(sinceMs / DAY_MS) * DAY_MS),
+    new Date(Math.ceil(untilMs / DAY_MS) * DAY_MS),
+  );
   const progress: Progress = { windowsDone: 0, windowsTotal: days.length, runs: 0 };
   let truncated = false;
   let requests = 0;
@@ -143,7 +148,10 @@ export async function fetchRuns(
     });
 
   const add = (runs: ApiRun[]) => {
-    for (const r of runs) byId.set(r.id, toRun(r));
+    for (const r of runs) {
+      const created = Date.parse(r.created_at);
+      if (created >= sinceMs && created < untilMs) byId.set(r.id, toRun(r));
+    }
   };
 
   async function fetchWindow(start: number, end: number): Promise<void> {
