@@ -1,0 +1,63 @@
+{
+  "repo": "pytest-dev/pytest",
+  "since": "2026-11-09T18:21:36.179Z",
+  "until": "2026-12-09T18:21:36.179Z",
+  "runs": 551,
+  "jobs": [
+    {
+      "name": "build (ubuntu-py310-pluggy)",
+      "workflow": "test",
+      "executions": 498,
+      "flakyFailures": 3,
+      "flakyRate": 0.006024,
+      "timeouts": 0,
+      "wastedSeconds": 342,
+      "lastFailureAt": "2026-11-26T17:14:53Z",
+      "lastFailureUrl": "https://github.com/pytest-dev/pytest/actions/runs/45865757271/job/140068296619"
+    },
+    {
+      "name": "build (ubuntu-pypy3-xdist)",
+      "workflow": "test",
+      "executions": 496,
+      "flakyFailures": 1,
+      "flakyRate": 0.002016,
+      "timeouts": 0,
+      "wastedSeconds": 297,
+      "lastFailureAt": "2026-11-26T20:26:32Z",
+      "lastFailureUrl": "https://github.com/pytest-dev/pytest/actions/runs/45890405054/job/140151541240"
+    },
+    {
+      "name": "build (doctesting)",
+      "workflow": "test",
+      "executions": 496,
+      "flakyFailures": 1,
+      "flakyRate": 0.002016,
+      "timeouts": 0,
+      "wastedSeconds": 19,
+      "lastFailureAt": "2026-11-12T05:36:38Z",
+      "lastFailureUrl": "https://github.com/pytest-dev/pytest/actions/runs/43162181446/job/130995881324"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [
+    {
+      "name": "check",
+      "workflow": "test",
+      "executions": 500,
+      "flakyFailures": 2,
+      "flakyRate": 0.004,
+      "timeouts": 0,
+      "wastedSeconds": 4,
+      "lastFailureAt": "2026-11-26T20:35:10Z",
+      "lastFailureUrl": "https://github.com/pytest-dev/pytest/actions/runs/45890405054/job/140156811758"
+    }
+  ],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 5,
+    "reruns": 5,
+    "wastedSeconds": 658,
+    "medianWaitSeconds": 677
+  }
+}

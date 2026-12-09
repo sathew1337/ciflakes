@@ -1,0 +1,62 @@
+{
+  "repo": "prettier/prettier",
+  "since": "2026-11-09T17:09:57.468Z",
+  "until": "2026-12-09T17:09:57.468Z",
+  "runs": 5118,
+  "jobs": [
+    {
+      "name": "Browser(firefox) on Windows",
+      "workflow": "Prod",
+      "executions": 722,
+      "flakyFailures": 2,
+      "flakyRate": 0.00277,
+      "timeouts": 0,
+      "wastedSeconds": 164,
+      "lastFailureAt": "2026-11-20T23:29:34Z",
+      "lastFailureUrl": "https://github.com/prettier/prettier/actions/runs/44836931248/job/136635879463"
+    },
+    {
+      "name": "Lint",
+      "workflow": "Lint",
+      "executions": 721,
+      "flakyFailures": 1,
+      "flakyRate": 0.001387,
+      "timeouts": 0,
+      "wastedSeconds": 82,
+      "lastFailureAt": "2026-12-07T08:02:01Z",
+      "lastFailureUrl": "https://github.com/prettier/prettier/actions/runs/47776500413/job/146484923901"
+    },
+    {
+      "name": "Node.js 26 on MacOS",
+      "workflow": "Dev",
+      "executions": 719,
+      "flakyFailures": 1,
+      "flakyRate": 0.001391,
+      "timeouts": 0,
+      "wastedSeconds": 63,
+      "lastFailureAt": "2026-12-03T09:40:55Z",
+      "lastFailureUrl": "https://github.com/prettier/prettier/actions/runs/47078185935/job/144155061164"
+    },
+    {
+      "name": "Check Sizes",
+      "workflow": "Check Sizes",
+      "executions": 597,
+      "flakyFailures": 1,
+      "flakyRate": 0.001675,
+      "timeouts": 0,
+      "wastedSeconds": 12,
+      "lastFailureAt": "2026-11-10T17:06:13Z",
+      "lastFailureUrl": "https://github.com/prettier/prettier/actions/runs/42861387864/job/129988123508"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 5,
+    "reruns": 5,
+    "wastedSeconds": 321,
+    "medianWaitSeconds": 3197
+  }
+}

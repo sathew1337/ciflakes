@@ -1,0 +1,29 @@
+{
+  "repo": "bevyengine/bevy",
+  "since": "2026-11-09T18:30:50.806Z",
+  "until": "2026-12-09T18:30:50.806Z",
+  "runs": 11502,
+  "jobs": [
+    {
+      "name": "build (windows-latest)",
+      "workflow": "CI",
+      "executions": 1351,
+      "flakyFailures": 3,
+      "flakyRate": 0.002221,
+      "timeouts": 0,
+      "wastedSeconds": 3598,
+      "lastFailureAt": "2026-12-06T04:05:29Z",
+      "lastFailureUrl": "https://github.com/bevyengine/bevy/actions/runs/47604376003/job/145939540972"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 3,
+    "reruns": 3,
+    "wastedSeconds": 3598,
+    "medianWaitSeconds": 67873
+  }
+}

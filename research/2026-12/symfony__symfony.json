@@ -1,0 +1,194 @@
+{
+  "repo": "symfony/symfony",
+  "since": "2026-11-09T20:22:42.186Z",
+  "until": "2026-12-09T20:22:42.186Z",
+  "runs": 15249,
+  "jobs": [
+    {
+      "name": "Unit Tests (8.4)",
+      "workflow": "Unit Tests",
+      "executions": 2936,
+      "flakyFailures": 6,
+      "flakyRate": 0.002044,
+      "timeouts": 1,
+      "wastedSeconds": 23311,
+      "lastFailureAt": "2026-12-04T18:44:36Z",
+      "lastFailureUrl": "https://github.com/symfony/symfony/actions/runs/47400653731/job/145277869838"
+    },
+    {
+      "name": "x86 / minimal-exts / lowest-php",
+      "workflow": "Windows",
+      "executions": 2967,
+      "flakyFailures": 27,
+      "flakyRate": 0.0091,
+      "timeouts": 0,
+      "wastedSeconds": 13298,
+      "lastFailureAt": "2026-12-09T17:44:33Z",
+      "lastFailureUrl": "https://github.com/symfony/symfony/actions/runs/48364226982/job/148518720814"
+    },
+    {
+      "name": "Psalm",
+      "workflow": "Static Analysis",
+      "executions": 2003,
+      "flakyFailures": 7,
+      "flakyRate": 0.003495,
+      "timeouts": 0,
+      "wastedSeconds": 3126,
+      "lastFailureAt": "2026-12-07T15:07:37Z",
+      "lastFailureUrl": "https://github.com/symfony/symfony/actions/runs/47846831543/job/146724903692"
+    },
+    {
+      "name": "Unit Tests (8.4, high-deps)",
+      "workflow": "Unit Tests",
+      "executions": 2943,
+      "flakyFailures": 12,
+      "flakyRate": 0.004077,
+      "timeouts": 0,
+      "wastedSeconds": 3094,
+      "lastFailureAt": "2026-12-09T18:08:00Z",
+      "lastFailureUrl": "https://github.com/symfony/symfony/actions/runs/48369135994/job/148536195215"
+    },
+    {
+      "name": "Unit Tests (8.4, low-deps)",
+      "workflow": "Unit Tests",
+      "executions": 2931,
+      "flakyFailures": 8,
+      "flakyRate": 0.002729,
+      "timeouts": 0,
+      "wastedSeconds": 1918,
+      "lastFailureAt": "2026-12-07T15:08:24Z",
+      "lastFailureUrl": "https://github.com/symfony/symfony/actions/runs/47846831572/job/146724721389"
+    },
+    {
+      "name": "x86 / all extensions / lowest-php",
+      "workflow": "Windows",
+      "executions": 2919,
+      "flakyFailures": 8,
+      "flakyRate": 0.002741,
+      "timeouts": 0,
+      "wastedSeconds": 1134,
+      "lastFailureAt": "2026-12-04T18:43:49Z",
+      "lastFailureUrl": "https://github.com/symfony/symfony/actions/runs/47400653628/job/145277869948"
+    },
+    {
+      "name": "Integration (8.4)",
+      "workflow": "Integration",
+      "executions": 2931,
+      "flakyFailures": 2,
+      "flakyRate": 0.000682,
+      "timeouts": 0,
+      "wastedSeconds": 468,
+      "lastFailureAt": "2026-12-04T18:47:49Z",
+      "lastFailureUrl": "https://github.com/symfony/symfony/actions/runs/47400653586/job/145277869420"
+    },
+    {
+      "name": "Unit Tests (8.5)",
+      "workflow": "Unit Tests",
+      "executions": 2932,
+      "flakyFailures": 2,
+      "flakyRate": 0.000682,
+      "timeouts": 0,
+      "wastedSeconds": 279,
+      "lastFailureAt": "2026-12-07T12:36:51Z",
+      "lastFailureUrl": "https://github.com/symfony/symfony/actions/runs/47821242319/job/146636006004"
+    },
+    {
+      "name": "Unit Tests (8.2, low-deps, amqp,apcu,brotli,igbinary,intl,mbstring,memcached,redis-5.3.7,relay,zstd)",
+      "workflow": "Unit Tests",
+      "executions": 2912,
+      "flakyFailures": 1,
+      "flakyRate": 0.000343,
+      "timeouts": 0,
+      "wastedSeconds": 252,
+      "lastFailureAt": "2026-11-09T21:24:24Z",
+      "lastFailureUrl": "https://github.com/symfony/symfony/actions/runs/42701511344/job/129447164524"
+    },
+    {
+      "name": "Unit Tests (8.2)",
+      "workflow": "Unit Tests",
+      "executions": 2912,
+      "flakyFailures": 1,
+      "flakyRate": 0.000343,
+      "timeouts": 0,
+      "wastedSeconds": 238,
+      "lastFailureAt": "2026-11-30T14:03:21Z",
+      "lastFailureUrl": "https://github.com/symfony/symfony/actions/runs/46434015770/job/141901039485"
+    },
+    {
+      "name": "Unit Tests (8.2, low-deps)",
+      "workflow": "Unit Tests",
+      "executions": 2908,
+      "flakyFailures": 1,
+      "flakyRate": 0.000344,
+      "timeouts": 0,
+      "wastedSeconds": 164,
+      "lastFailureAt": "2026-11-10T08:31:50Z",
+      "lastFailureUrl": "https://github.com/symfony/symfony/actions/runs/42782990044/job/129717264264"
+    },
+    {
+      "name": "Integration (8.2)",
+      "workflow": "Integration",
+      "executions": 2928,
+      "flakyFailures": 1,
+      "flakyRate": 0.000342,
+      "timeouts": 0,
+      "wastedSeconds": 154,
+      "lastFailureAt": "2026-11-29T18:15:39Z",
+      "lastFailureUrl": "https://github.com/symfony/symfony/actions/runs/46293948020/job/141443568932"
+    },
+    {
+      "name": "Integration (8.0)",
+      "workflow": "Integration",
+      "executions": 2928,
+      "flakyFailures": 1,
+      "flakyRate": 0.000342,
+      "timeouts": 0,
+      "wastedSeconds": 150,
+      "lastFailureAt": "2026-12-07T14:24:51Z",
+      "lastFailureUrl": "https://github.com/symfony/symfony/actions/runs/47840234283/job/146701647732"
+    },
+    {
+      "name": "Unit Tests (8.6)",
+      "workflow": "Unit Tests",
+      "executions": 2931,
+      "flakyFailures": 1,
+      "flakyRate": 0.000341,
+      "timeouts": 0,
+      "wastedSeconds": 111,
+      "lastFailureAt": "2026-12-04T18:44:51Z",
+      "lastFailureUrl": "https://github.com/symfony/symfony/actions/runs/47400653731/job/145277870368"
+    },
+    {
+      "name": "PHPStan",
+      "workflow": "Static Analysis",
+      "executions": 1991,
+      "flakyFailures": 1,
+      "flakyRate": 0.000502,
+      "timeouts": 0,
+      "wastedSeconds": 63,
+      "lastFailureAt": "2026-11-12T09:34:47Z",
+      "lastFailureUrl": "https://github.com/symfony/symfony/actions/runs/43192518239/job/131095133890"
+    },
+    {
+      "name": "Fabbot / Checks",
+      "workflow": "CS",
+      "executions": 1992,
+      "flakyFailures": 1,
+      "flakyRate": 0.000502,
+      "timeouts": 0,
+      "wastedSeconds": 25,
+      "lastFailureAt": "2026-11-23T17:16:00Z",
+      "lastFailureUrl": "https://github.com/symfony/symfony/actions/runs/45225679107/job/137871381254"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 80,
+    "reruns": 72,
+    "wastedSeconds": 47785,
+    "medianWaitSeconds": 450
+  }
+}

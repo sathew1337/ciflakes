@@ -1,0 +1,17 @@
+{
+  "repo": "elixir-lang/elixir",
+  "since": "2026-11-09T20:25:17.507Z",
+  "until": "2026-12-09T20:25:17.507Z",
+  "runs": 1302,
+  "jobs": [],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 0,
+    "reruns": 0,
+    "wastedSeconds": 0,
+    "medianWaitSeconds": null
+  }
+}

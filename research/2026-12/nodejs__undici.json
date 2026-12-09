@@ -1,0 +1,73 @@
+{
+  "repo": "nodejs/undici",
+  "since": "2026-11-09T17:25:18.129Z",
+  "until": "2026-12-09T17:25:18.129Z",
+  "runs": 1451,
+  "jobs": [
+    {
+      "name": "Test with Node.js 20 on macos-latest / Test with Node.js 20 on macos-latest",
+      "workflow": "CI",
+      "executions": 266,
+      "flakyFailures": 1,
+      "flakyRate": 0.003759,
+      "timeouts": 0,
+      "wastedSeconds": 472,
+      "lastFailureAt": "2026-12-03T19:43:13Z",
+      "lastFailureUrl": "https://github.com/nodejs/undici/actions/runs/47186649499/job/144540360190"
+    },
+    {
+      "name": "test (20, windows-latest) / Test with Node.js 20 on windows-latest",
+      "workflow": "Node CI",
+      "executions": 15,
+      "flakyFailures": 2,
+      "flakyRate": 0.133333,
+      "timeouts": 0,
+      "wastedSeconds": 444,
+      "lastFailureAt": "2026-12-04T11:16:18Z",
+      "lastFailureUrl": "https://github.com/nodejs/undici/actions/runs/47309282288/job/145007551254"
+    },
+    {
+      "name": "Test with Node.js 25 on macos-latest / Test with Node.js 25 on macos-latest",
+      "workflow": "CI",
+      "executions": 300,
+      "flakyFailures": 1,
+      "flakyRate": 0.003333,
+      "timeouts": 0,
+      "wastedSeconds": 277,
+      "lastFailureAt": "2026-12-02T16:44:02Z",
+      "lastFailureUrl": "https://github.com/nodejs/undici/actions/runs/46927594403/job/143626689955"
+    },
+    {
+      "name": "Test with Node.js 22 on macos-latest / Test with Node.js 22 on macos-latest",
+      "workflow": "CI",
+      "executions": 300,
+      "flakyFailures": 1,
+      "flakyRate": 0.003333,
+      "timeouts": 0,
+      "wastedSeconds": 243,
+      "lastFailureAt": "2026-12-04T09:51:40Z",
+      "lastFailureUrl": "https://github.com/nodejs/undici/actions/runs/47309228989/job/144962009334"
+    },
+    {
+      "name": "test (20, macos-latest) / Test with Node.js 20 on macos-latest",
+      "workflow": "Node CI",
+      "executions": 14,
+      "flakyFailures": 1,
+      "flakyRate": 0.071429,
+      "timeouts": 0,
+      "wastedSeconds": 123,
+      "lastFailureAt": "2026-12-03T13:40:37Z",
+      "lastFailureUrl": "https://github.com/nodejs/undici/actions/runs/47117828423/job/144293515158"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 6,
+    "reruns": 6,
+    "wastedSeconds": 1559,
+    "medianWaitSeconds": 4639
+  }
+}

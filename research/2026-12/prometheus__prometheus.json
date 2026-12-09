@@ -1,0 +1,195 @@
+{
+  "repo": "prometheus/prometheus",
+  "since": "2026-11-09T19:07:48.927Z",
+  "until": "2026-12-09T19:07:48.927Z",
+  "runs": 6816,
+  "jobs": [
+    {
+      "name": "Go tests on Windows",
+      "workflow": "CI",
+      "executions": 1123,
+      "flakyFailures": 8,
+      "flakyRate": 0.007124,
+      "timeouts": 0,
+      "wastedSeconds": 5334,
+      "lastFailureAt": "2026-12-03T13:16:58Z",
+      "lastFailureUrl": "https://github.com/prometheus/prometheus/actions/runs/47112347758/job/144274113846"
+    },
+    {
+      "name": "golangci-lint",
+      "workflow": "CI",
+      "executions": 1119,
+      "flakyFailures": 6,
+      "flakyRate": 0.005362,
+      "timeouts": 0,
+      "wastedSeconds": 2920,
+      "lastFailureAt": "2026-12-08T14:50:30Z",
+      "lastFailureUrl": "https://github.com/prometheus/prometheus/actions/runs/48083136990/job/147536289138"
+    },
+    {
+      "name": "Go tests for 32-bit x86",
+      "workflow": "CI",
+      "executions": 1117,
+      "flakyFailures": 2,
+      "flakyRate": 0.001791,
+      "timeouts": 0,
+      "wastedSeconds": 1469,
+      "lastFailureAt": "2026-12-09T09:05:03Z",
+      "lastFailureUrl": "https://github.com/prometheus/prometheus/actions/runs/48264570007/job/148166602713"
+    },
+    {
+      "name": "More Go tests",
+      "workflow": "CI",
+      "executions": 1118,
+      "flakyFailures": 3,
+      "flakyRate": 0.002683,
+      "timeouts": 0,
+      "wastedSeconds": 1321,
+      "lastFailureAt": "2026-12-09T14:35:45Z",
+      "lastFailureUrl": "https://github.com/prometheus/prometheus/actions/runs/48323832025/job/148373360977"
+    },
+    {
+      "name": "Scorecards analysis",
+      "workflow": "Scorecards supply-chain security",
+      "executions": 1100,
+      "flakyFailures": 2,
+      "flakyRate": 0.001818,
+      "timeouts": 0,
+      "wastedSeconds": 700,
+      "lastFailureAt": "2026-12-04T11:23:20Z",
+      "lastFailureUrl": "https://github.com/prometheus/prometheus/actions/runs/47322951469/job/145006808406"
+    },
+    {
+      "name": "Go tests",
+      "workflow": "CI",
+      "executions": 1116,
+      "flakyFailures": 1,
+      "flakyRate": 0.000896,
+      "timeouts": 0,
+      "wastedSeconds": 632,
+      "lastFailureAt": "2026-12-04T09:28:29Z",
+      "lastFailureUrl": "https://github.com/prometheus/prometheus/actions/runs/47305209618/job/144946346277"
+    },
+    {
+      "name": "Go tests with previous Go version (1.26)",
+      "workflow": "CI",
+      "executions": 1114,
+      "flakyFailures": 1,
+      "flakyRate": 0.000898,
+      "timeouts": 0,
+      "wastedSeconds": 608,
+      "lastFailureAt": "2026-12-08T08:53:07Z",
+      "lastFailureUrl": "https://github.com/prometheus/prometheus/actions/runs/48022206703/job/147325864503"
+    },
+    {
+      "name": "Mixins tests",
+      "workflow": "CI",
+      "executions": 1115,
+      "flakyFailures": 1,
+      "flakyRate": 0.000897,
+      "timeouts": 0,
+      "wastedSeconds": 166,
+      "lastFailureAt": "2026-11-30T13:47:49Z",
+      "lastFailureUrl": "https://github.com/prometheus/prometheus/actions/runs/46431545044/job/141892352455"
+    },
+    {
+      "name": "Build Prometheus for common architectures (1)",
+      "workflow": "CI",
+      "executions": 1116,
+      "flakyFailures": 3,
+      "flakyRate": 0.002688,
+      "timeouts": 0,
+      "wastedSeconds": 82,
+      "lastFailureAt": "2026-12-01T17:52:07Z",
+      "lastFailureUrl": "https://github.com/prometheus/prometheus/actions/runs/46704996554/job/142859661383"
+    },
+    {
+      "name": "Compliance testing",
+      "workflow": "CI",
+      "executions": 1115,
+      "flakyFailures": 1,
+      "flakyRate": 0.000897,
+      "timeouts": 0,
+      "wastedSeconds": 57,
+      "lastFailureAt": "2026-12-01T14:32:54Z",
+      "lastFailureUrl": "https://github.com/prometheus/prometheus/actions/runs/46668459128/job/142716769211"
+    },
+    {
+      "name": "Build Prometheus for common architectures (0)",
+      "workflow": "CI",
+      "executions": 1116,
+      "flakyFailures": 1,
+      "flakyRate": 0.000896,
+      "timeouts": 0,
+      "wastedSeconds": 31,
+      "lastFailureAt": "2026-12-01T11:06:48Z",
+      "lastFailureUrl": "https://github.com/prometheus/prometheus/actions/runs/46632841946/job/142592713843"
+    },
+    {
+      "name": "Check generated parser",
+      "workflow": "CI",
+      "executions": 1115,
+      "flakyFailures": 1,
+      "flakyRate": 0.000897,
+      "timeouts": 0,
+      "wastedSeconds": 31,
+      "lastFailureAt": "2026-12-01T03:09:48Z",
+      "lastFailureUrl": "https://github.com/prometheus/prometheus/actions/runs/46566405553/job/142366355380"
+    },
+    {
+      "name": "Build Prometheus for common architectures (2)",
+      "workflow": "CI",
+      "executions": 1116,
+      "flakyFailures": 2,
+      "flakyRate": 0.001792,
+      "timeouts": 0,
+      "wastedSeconds": 22,
+      "lastFailureAt": "2026-12-01T17:53:24Z",
+      "lastFailureUrl": "https://github.com/prometheus/prometheus/actions/runs/46704996554/job/142860596332"
+    },
+    {
+      "name": "fuzzing / Run Go Fuzz Tests (FuzzXORChunk, FuzzXOR2Chunk)",
+      "workflow": "CI",
+      "executions": 1109,
+      "flakyFailures": 1,
+      "flakyRate": 0.000902,
+      "timeouts": 0,
+      "wastedSeconds": 13,
+      "lastFailureAt": "2026-11-30T02:15:20Z",
+      "lastFailureUrl": "https://github.com/prometheus/prometheus/actions/runs/46339699919/job/141588187218"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [
+    {
+      "name": "Go tests with previous Go version",
+      "workflow": "CI",
+      "executions": 1116,
+      "flakyFailures": 1,
+      "flakyRate": 0.000896,
+      "timeouts": 0,
+      "wastedSeconds": 3,
+      "lastFailureAt": "2026-12-08T08:53:12Z",
+      "lastFailureUrl": "https://github.com/prometheus/prometheus/actions/runs/48022206703/job/147331357941"
+    },
+    {
+      "name": "fuzzing / Fuzzing",
+      "workflow": "CI",
+      "executions": 1109,
+      "flakyFailures": 1,
+      "flakyRate": 0.000902,
+      "timeouts": 0,
+      "wastedSeconds": 2,
+      "lastFailureAt": "2026-11-30T02:15:40Z",
+      "lastFailureUrl": "https://github.com/prometheus/prometheus/actions/runs/46339699919/job/141588364425"
+    }
+  ],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 33,
+    "reruns": 32,
+    "wastedSeconds": 13386,
+    "medianWaitSeconds": 4986
+  }
+}

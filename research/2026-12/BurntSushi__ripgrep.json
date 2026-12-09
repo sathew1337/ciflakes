@@ -1,0 +1,29 @@
+{
+  "repo": "BurntSushi/ripgrep",
+  "since": "2026-11-09T18:28:07.095Z",
+  "until": "2026-12-09T18:28:07.095Z",
+  "runs": 195,
+  "jobs": [
+    {
+      "name": "test (stable-arm-musleabihf, ubuntu-latest, stable, armv7-unknown-linux-musleabihf)",
+      "workflow": "ci",
+      "executions": 187,
+      "flakyFailures": 1,
+      "flakyRate": 0.005348,
+      "timeouts": 0,
+      "wastedSeconds": 251,
+      "lastFailureAt": "2026-11-21T16:47:17Z",
+      "lastFailureUrl": "https://github.com/BurntSushi/ripgrep/actions/runs/44926085155/job/136912368541"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 1,
+    "reruns": 1,
+    "wastedSeconds": 251,
+    "medianWaitSeconds": 391
+  }
+}

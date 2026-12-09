@@ -1,0 +1,84 @@
+{
+  "repo": "vitest-dev/vitest",
+  "since": "2026-11-09T17:27:30.154Z",
+  "until": "2026-12-09T17:27:30.154Z",
+  "runs": 4701,
+  "jobs": [
+    {
+      "name": "Browsers: rest 2/2, node-24, windows-latest",
+      "workflow": "CI",
+      "executions": 871,
+      "flakyFailures": 2,
+      "flakyRate": 0.002296,
+      "timeouts": 0,
+      "wastedSeconds": 1368,
+      "lastFailureAt": "2026-12-08T00:22:47Z",
+      "lastFailureUrl": "https://github.com/vitest-dev/vitest/actions/runs/47951422039/job/147090350118"
+    },
+    {
+      "name": "Browsers: rest 1/2, node-24, windows-latest",
+      "workflow": "CI",
+      "executions": 871,
+      "flakyFailures": 2,
+      "flakyRate": 0.002296,
+      "timeouts": 0,
+      "wastedSeconds": 1078,
+      "lastFailureAt": "2026-12-04T13:48:09Z",
+      "lastFailureUrl": "https://github.com/vitest-dev/vitest/actions/runs/47345655415/job/145084698324"
+    },
+    {
+      "name": "Test: e2e, node-24, windows-latest",
+      "workflow": "CI",
+      "executions": 871,
+      "flakyFailures": 2,
+      "flakyRate": 0.002296,
+      "timeouts": 0,
+      "wastedSeconds": 943,
+      "lastFailureAt": "2026-11-19T13:06:14Z",
+      "lastFailureUrl": "https://github.com/vitest-dev/vitest/actions/runs/44528854828/job/135576662652"
+    },
+    {
+      "name": "Test: unit, node-24, ubuntu-latest",
+      "workflow": "CI",
+      "executions": 872,
+      "flakyFailures": 3,
+      "flakyRate": 0.00344,
+      "timeouts": 0,
+      "wastedSeconds": 771,
+      "lastFailureAt": "2026-11-12T10:16:51Z",
+      "lastFailureUrl": "https://github.com/vitest-dev/vitest/actions/runs/43036793933/job/131114555206"
+    },
+    {
+      "name": "Test: unit, node-26, ubuntu-latest",
+      "workflow": "CI",
+      "executions": 870,
+      "flakyFailures": 1,
+      "flakyRate": 0.001149,
+      "timeouts": 0,
+      "wastedSeconds": 318,
+      "lastFailureAt": "2026-11-10T15:44:53Z",
+      "lastFailureUrl": "https://github.com/vitest-dev/vitest/actions/runs/42846595137/job/129935760914"
+    },
+    {
+      "name": "Merge Reports",
+      "workflow": "CI",
+      "executions": 878,
+      "flakyFailures": 3,
+      "flakyRate": 0.003417,
+      "timeouts": 0,
+      "wastedSeconds": 142,
+      "lastFailureAt": "2026-11-19T13:08:49Z",
+      "lastFailureUrl": "https://github.com/vitest-dev/vitest/actions/runs/44528854828/job/135581899126"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 13,
+    "reruns": 11,
+    "wastedSeconds": 4620,
+    "medianWaitSeconds": 781
+  }
+}

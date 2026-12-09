@@ -1,0 +1,40 @@
+{
+  "repo": "cli/cli",
+  "since": "2026-11-09T19:09:48.457Z",
+  "until": "2026-12-09T19:09:48.457Z",
+  "runs": 4670,
+  "jobs": [
+    {
+      "name": "no-response / noResponse",
+      "workflow": "Triage Scheduled Tasks",
+      "executions": 1036,
+      "flakyFailures": 5,
+      "flakyRate": 0.004826,
+      "timeouts": 0,
+      "wastedSeconds": 77,
+      "lastFailureAt": "2026-11-28T01:15:08Z",
+      "lastFailureUrl": "https://github.com/cli/cli/actions/runs/46092121856/job/140815203377"
+    },
+    {
+      "name": "integration-tests (macos-latest)",
+      "workflow": "Unit and Integration Tests",
+      "executions": 296,
+      "flakyFailures": 1,
+      "flakyRate": 0.003378,
+      "timeouts": 0,
+      "wastedSeconds": 59,
+      "lastFailureAt": "2026-11-13T16:01:28Z",
+      "lastFailureUrl": "https://github.com/cli/cli/actions/runs/43458279745/job/131998132505"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 6,
+    "reruns": 6,
+    "wastedSeconds": 136,
+    "medianWaitSeconds": 3678
+  }
+}

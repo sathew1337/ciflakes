@@ -1,0 +1,349 @@
+{
+  "repo": "neovim/neovim",
+  "since": "2026-11-09T20:15:04.507Z",
+  "until": "2026-12-09T20:15:04.507Z",
+  "runs": 10595,
+  "jobs": [
+    {
+      "name": "windows / windows (functional)",
+      "workflow": "test",
+      "executions": 913,
+      "flakyFailures": 38,
+      "flakyRate": 0.041621,
+      "timeouts": 14,
+      "wastedSeconds": 43082,
+      "lastFailureAt": "2026-12-08T11:04:00Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/48041863552/job/147392955486"
+    },
+    {
+      "name": "macos intel clang functionaltest",
+      "workflow": "test",
+      "executions": 874,
+      "flakyFailures": 7,
+      "flakyRate": 0.008009,
+      "timeouts": 0,
+      "wastedSeconds": 5714,
+      "lastFailureAt": "2026-12-08T01:28:49Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/47961471585/job/147124668372"
+    },
+    {
+      "name": "ubuntu puc-lua gcc functionaltest",
+      "workflow": "test",
+      "executions": 871,
+      "flakyFailures": 6,
+      "flakyRate": 0.006889,
+      "timeouts": 2,
+      "wastedSeconds": 5429,
+      "lastFailureAt": "2026-12-04T07:48:21Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/47291306563/job/144900116386"
+    },
+    {
+      "name": "ubuntu asan clang functionaltest",
+      "workflow": "test",
+      "executions": 872,
+      "flakyFailures": 5,
+      "flakyRate": 0.005734,
+      "timeouts": 0,
+      "wastedSeconds": 3556,
+      "lastFailureAt": "2026-12-05T17:10:05Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/47544237263/job/145749138782"
+    },
+    {
+      "name": "macos arm clang functionaltest",
+      "workflow": "test",
+      "executions": 873,
+      "flakyFailures": 7,
+      "flakyRate": 0.008018,
+      "timeouts": 0,
+      "wastedSeconds": 3237,
+      "lastFailureAt": "2026-12-04T14:31:41Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/47352822791/job/145109463769"
+    },
+    {
+      "name": "ubuntu release gcc functionaltest",
+      "workflow": "test",
+      "executions": 872,
+      "flakyFailures": 5,
+      "flakyRate": 0.005734,
+      "timeouts": 0,
+      "wastedSeconds": 2122,
+      "lastFailureAt": "2026-12-09T12:55:25Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/48302465726/job/148298083334"
+    },
+    {
+      "name": "ubuntu tsan clang functionaltest",
+      "workflow": "test",
+      "executions": 868,
+      "flakyFailures": 3,
+      "flakyRate": 0.003456,
+      "timeouts": 0,
+      "wastedSeconds": 1874,
+      "lastFailureAt": "2026-11-18T15:37:00Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/44325306971/job/134874872605"
+    },
+    {
+      "name": "ubuntu arm clang functionaltest",
+      "workflow": "test",
+      "executions": 867,
+      "flakyFailures": 2,
+      "flakyRate": 0.002307,
+      "timeouts": 0,
+      "wastedSeconds": 1713,
+      "lastFailureAt": "2026-11-11T16:54:08Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/43060592716/job/130661783979"
+    },
+    {
+      "name": "clang-analyzer",
+      "workflow": "test",
+      "executions": 867,
+      "flakyFailures": 2,
+      "flakyRate": 0.002307,
+      "timeouts": 0,
+      "wastedSeconds": 1712,
+      "lastFailureAt": "2026-11-11T16:54:10Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/43060592716/job/130661783689"
+    },
+    {
+      "name": "build using zig build (macos 15)",
+      "workflow": "test",
+      "executions": 869,
+      "flakyFailures": 2,
+      "flakyRate": 0.002301,
+      "timeouts": 0,
+      "wastedSeconds": 1610,
+      "lastFailureAt": "2026-11-24T12:15:43Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/45387595671/job/138422503088"
+    },
+    {
+      "name": "lint",
+      "workflow": "test",
+      "executions": 867,
+      "flakyFailures": 2,
+      "flakyRate": 0.002307,
+      "timeouts": 2,
+      "wastedSeconds": 1230,
+      "lastFailureAt": "2026-11-11T16:50:32Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/43060592716/job/130661783698"
+    },
+    {
+      "name": "with-external-deps",
+      "workflow": "test",
+      "executions": 867,
+      "flakyFailures": 2,
+      "flakyRate": 0.002307,
+      "timeouts": 2,
+      "wastedSeconds": 1230,
+      "lastFailureAt": "2026-11-11T16:53:13Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/43060592716/job/130661784286"
+    },
+    {
+      "name": "ubuntu release gcc unittest",
+      "workflow": "test",
+      "executions": 869,
+      "flakyFailures": 2,
+      "flakyRate": 0.002301,
+      "timeouts": 0,
+      "wastedSeconds": 1165,
+      "lastFailureAt": "2026-11-19T07:52:55Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/44482754224/job/135418960804"
+    },
+    {
+      "name": "lintc",
+      "workflow": "test",
+      "executions": 864,
+      "flakyFailures": 2,
+      "flakyRate": 0.002315,
+      "timeouts": 0,
+      "wastedSeconds": 1070,
+      "lastFailureAt": "2026-11-11T16:49:08Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/43060592716/job/130661783656"
+    },
+    {
+      "name": "ubuntu puc-lua gcc oldtest",
+      "workflow": "test",
+      "executions": 868,
+      "flakyFailures": 2,
+      "flakyRate": 0.002304,
+      "timeouts": 0,
+      "wastedSeconds": 1060,
+      "lastFailureAt": "2026-11-11T16:53:49Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/43060592716/job/130661784039"
+    },
+    {
+      "name": "ubuntu release gcc oldtest",
+      "workflow": "test",
+      "executions": 869,
+      "flakyFailures": 3,
+      "flakyRate": 0.003452,
+      "timeouts": 0,
+      "wastedSeconds": 1015,
+      "lastFailureAt": "2026-12-01T13:05:57Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/46651378433/job/142656180994"
+    },
+    {
+      "name": "ubuntu arm clang unittest",
+      "workflow": "test",
+      "executions": 868,
+      "flakyFailures": 2,
+      "flakyRate": 0.002304,
+      "timeouts": 0,
+      "wastedSeconds": 915,
+      "lastFailureAt": "2026-12-04T11:44:36Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/47327838437/job/145023493136"
+    },
+    {
+      "name": "build using zig build (linux)",
+      "workflow": "test",
+      "executions": 868,
+      "flakyFailures": 3,
+      "flakyRate": 0.003456,
+      "timeouts": 0,
+      "wastedSeconds": 891,
+      "lastFailureAt": "2026-11-15T18:16:40Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/43744328881/job/132904171072"
+    },
+    {
+      "name": "ubuntu asan clang oldtest",
+      "workflow": "test",
+      "executions": 868,
+      "flakyFailures": 2,
+      "flakyRate": 0.002304,
+      "timeouts": 0,
+      "wastedSeconds": 651,
+      "lastFailureAt": "2026-11-25T15:37:27Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/45645120948/job/139313910744"
+    },
+    {
+      "name": "macos intel clang oldtest",
+      "workflow": "test",
+      "executions": 866,
+      "flakyFailures": 1,
+      "flakyRate": 0.001155,
+      "timeouts": 0,
+      "wastedSeconds": 589,
+      "lastFailureAt": "2026-11-10T15:55:40Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/42845302522/job/129931057884"
+    },
+    {
+      "name": "lint-commits",
+      "workflow": "lintcommit",
+      "executions": 695,
+      "flakyFailures": 1,
+      "flakyRate": 0.001439,
+      "timeouts": 0,
+      "wastedSeconds": 552,
+      "lastFailureAt": "2026-11-11T16:49:26Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/43060592528/job/130661781794"
+    },
+    {
+      "name": "docs",
+      "workflow": "docs",
+      "executions": 709,
+      "flakyFailures": 1,
+      "flakyRate": 0.00141,
+      "timeouts": 0,
+      "wastedSeconds": 534,
+      "lastFailureAt": "2026-11-11T16:49:08Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/43060592500/job/130661781748"
+    },
+    {
+      "name": "wasmtime",
+      "workflow": "wasm",
+      "executions": 847,
+      "flakyFailures": 1,
+      "flakyRate": 0.001181,
+      "timeouts": 0,
+      "wastedSeconds": 530,
+      "lastFailureAt": "2026-11-11T16:49:04Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/43060592645/job/130661783237"
+    },
+    {
+      "name": "macos arm clang unittest",
+      "workflow": "test",
+      "executions": 866,
+      "flakyFailures": 1,
+      "flakyRate": 0.001155,
+      "timeouts": 0,
+      "wastedSeconds": 338,
+      "lastFailureAt": "2026-12-03T11:10:41Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/47092418905/job/144204553840"
+    },
+    {
+      "name": "ubuntu asan clang unittest",
+      "workflow": "test",
+      "executions": 869,
+      "flakyFailures": 1,
+      "flakyRate": 0.001151,
+      "timeouts": 0,
+      "wastedSeconds": 292,
+      "lastFailureAt": "2026-12-01T13:05:56Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/46651378433/job/142656180847"
+    },
+    {
+      "name": "wasm",
+      "workflow": "release",
+      "executions": 37,
+      "flakyFailures": 1,
+      "flakyRate": 0.027027,
+      "timeouts": 0,
+      "wastedSeconds": 191,
+      "lastFailureAt": "2026-11-10T18:56:34Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/42878886409/job/130050772571"
+    },
+    {
+      "name": "build using zig build (windows)",
+      "workflow": "test",
+      "executions": 867,
+      "flakyFailures": 1,
+      "flakyRate": 0.001153,
+      "timeouts": 0,
+      "wastedSeconds": 57,
+      "lastFailureAt": "2026-11-11T10:53:58Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/43007304629/job/130477868417"
+    },
+    {
+      "name": "Run zizmor",
+      "workflow": "security: zizmor GHA analyzer",
+      "executions": 862,
+      "flakyFailures": 1,
+      "flakyRate": 0.00116,
+      "timeouts": 0,
+      "wastedSeconds": 40,
+      "lastFailureAt": "2026-11-15T16:05:18Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/43733405118/job/132870632791"
+    },
+    {
+      "name": "FreeBSD",
+      "workflow": "test-bsd",
+      "executions": 849,
+      "flakyFailures": 1,
+      "flakyRate": 0.001178,
+      "timeouts": 0,
+      "wastedSeconds": 16,
+      "lastFailureAt": "2026-12-09T16:43:12Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/48352522691/job/148476685748"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [
+    {
+      "name": "no-ai-advertisements",
+      "workflow": "label-pr",
+      "executions": 711,
+      "flakyFailures": 1,
+      "flakyRate": 0.001406,
+      "timeouts": 0,
+      "wastedSeconds": 5,
+      "lastFailureAt": "2026-12-01T11:35:36Z",
+      "lastFailureUrl": "https://github.com/neovim/neovim/actions/runs/46637899187/job/142609140853"
+    }
+  ],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 107,
+    "reruns": 72,
+    "wastedSeconds": 82415,
+    "medianWaitSeconds": 2333
+  }
+}

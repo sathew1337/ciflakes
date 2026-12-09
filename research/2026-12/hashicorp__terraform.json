@@ -1,0 +1,84 @@
+{
+  "repo": "hashicorp/terraform",
+  "since": "2026-11-09T19:06:53.601Z",
+  "until": "2026-12-09T19:06:53.601Z",
+  "runs": 1567,
+  "jobs": [
+    {
+      "name": "Unit Tests",
+      "workflow": "Quick Checks",
+      "executions": 363,
+      "flakyFailures": 4,
+      "flakyRate": 0.011019,
+      "timeouts": 0,
+      "wastedSeconds": 779,
+      "lastFailureAt": "2026-11-20T22:13:49Z",
+      "lastFailureUrl": "https://github.com/hashicorp/terraform/actions/runs/44826626663/job/136600762117"
+    },
+    {
+      "name": "Build Docker image for linux_amd64",
+      "workflow": "build",
+      "executions": 58,
+      "flakyFailures": 1,
+      "flakyRate": 0.017241,
+      "timeouts": 0,
+      "wastedSeconds": 28,
+      "lastFailureAt": "2026-11-16T16:16:57Z",
+      "lastFailureUrl": "https://github.com/hashicorp/terraform/actions/runs/43904701544/job/133433633775"
+    },
+    {
+      "name": "Code Consistency Checks",
+      "workflow": "Quick Checks",
+      "executions": 360,
+      "flakyFailures": 1,
+      "flakyRate": 0.002778,
+      "timeouts": 0,
+      "wastedSeconds": 24,
+      "lastFailureAt": "2026-11-10T10:15:42Z",
+      "lastFailureUrl": "https://github.com/hashicorp/terraform/actions/runs/42797561063/job/129766515027"
+    },
+    {
+      "name": "End-to-end Tests",
+      "workflow": "Quick Checks",
+      "executions": 360,
+      "flakyFailures": 1,
+      "flakyRate": 0.002778,
+      "timeouts": 0,
+      "wastedSeconds": 11,
+      "lastFailureAt": "2026-11-10T10:15:29Z",
+      "lastFailureUrl": "https://github.com/hashicorp/terraform/actions/runs/42797561063/job/129766514875"
+    },
+    {
+      "name": "Automated defect checks",
+      "workflow": "Quick Checks",
+      "executions": 358,
+      "flakyFailures": 1,
+      "flakyRate": 0.002793,
+      "timeouts": 0,
+      "wastedSeconds": 9,
+      "lastFailureAt": "2026-11-10T10:15:27Z",
+      "lastFailureUrl": "https://github.com/hashicorp/terraform/actions/runs/42797561063/job/129766514983"
+    },
+    {
+      "name": "Race Tests",
+      "workflow": "Quick Checks",
+      "executions": 360,
+      "flakyFailures": 1,
+      "flakyRate": 0.002778,
+      "timeouts": 0,
+      "wastedSeconds": 8,
+      "lastFailureAt": "2026-11-10T10:15:26Z",
+      "lastFailureUrl": "https://github.com/hashicorp/terraform/actions/runs/42797561063/job/129766514437"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 9,
+    "reruns": 5,
+    "wastedSeconds": 859,
+    "medianWaitSeconds": 36001
+  }
+}

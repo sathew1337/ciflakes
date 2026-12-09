@@ -1,0 +1,85 @@
+{
+  "repo": "fastapi/fastapi",
+  "since": "2026-11-09T18:17:10.387Z",
+  "until": "2026-12-09T18:17:10.387Z",
+  "runs": 3073,
+  "jobs": [
+    {
+      "name": "test (windows-latest, 3.15t, no-deprecation, highest, starlette-git)",
+      "workflow": "Test",
+      "executions": 266,
+      "flakyFailures": 1,
+      "flakyRate": 0.003759,
+      "timeouts": 1,
+      "wastedSeconds": 613,
+      "lastFailureAt": "2026-11-13T17:55:37Z",
+      "lastFailureUrl": "https://github.com/fastapi/fastapi/actions/runs/43475880790/job/132059570237"
+    },
+    {
+      "name": "test (windows-latest, 3.15t, no-deprecation, highest, starlette-pypi)",
+      "workflow": "Test",
+      "executions": 266,
+      "flakyFailures": 1,
+      "flakyRate": 0.003759,
+      "timeouts": 1,
+      "wastedSeconds": 613,
+      "lastFailureAt": "2026-11-17T17:56:55Z",
+      "lastFailureUrl": "https://github.com/fastapi/fastapi/actions/runs/44140625044/job/134242298578"
+    },
+    {
+      "name": "test (macos-latest, 3.15t, no-deprecation, highest, starlette-pypi)",
+      "workflow": "Test",
+      "executions": 266,
+      "flakyFailures": 1,
+      "flakyRate": 0.003759,
+      "timeouts": 1,
+      "wastedSeconds": 612,
+      "lastFailureAt": "2026-11-18T13:18:28Z",
+      "lastFailureUrl": "https://github.com/fastapi/fastapi/actions/runs/44310583790/job/134823436262"
+    },
+    {
+      "name": "coverage-combine",
+      "workflow": "Test",
+      "executions": 267,
+      "flakyFailures": 1,
+      "flakyRate": 0.003745,
+      "timeouts": 1,
+      "wastedSeconds": 317,
+      "lastFailureAt": "2026-11-18T19:27:09Z",
+      "lastFailureUrl": "https://github.com/fastapi/fastapi/actions/runs/44378276049/job/135068301491"
+    },
+    {
+      "name": "benchmark",
+      "workflow": "Test",
+      "executions": 269,
+      "flakyFailures": 1,
+      "flakyRate": 0.003717,
+      "timeouts": 0,
+      "wastedSeconds": 108,
+      "lastFailureAt": "2026-12-01T12:31:12Z",
+      "lastFailureUrl": "https://github.com/fastapi/fastapi/actions/runs/46644892968/job/142636821668"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [
+    {
+      "name": "test-alls-green",
+      "workflow": "Test",
+      "executions": 273,
+      "flakyFailures": 5,
+      "flakyRate": 0.018315,
+      "timeouts": 0,
+      "wastedSeconds": 18,
+      "lastFailureAt": "2026-12-01T12:45:28Z",
+      "lastFailureUrl": "https://github.com/fastapi/fastapi/actions/runs/46644892968/job/142648830473"
+    }
+  ],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 5,
+    "reruns": 5,
+    "wastedSeconds": 2263,
+    "medianWaitSeconds": 55413
+  }
+}

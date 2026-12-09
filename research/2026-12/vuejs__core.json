@@ -1,0 +1,51 @@
+{
+  "repo": "vuejs/core",
+  "since": "2026-11-09T15:55:15.267Z",
+  "until": "2026-12-09T15:55:15.267Z",
+  "runs": 5947,
+  "jobs": [
+    {
+      "name": "test / e2e-test",
+      "workflow": "ci",
+      "executions": 1555,
+      "flakyFailures": 26,
+      "flakyRate": 0.01672,
+      "timeouts": 0,
+      "wastedSeconds": 1373,
+      "lastFailureAt": "2026-12-08T08:44:30Z",
+      "lastFailureUrl": "https://github.com/vuejs/core/actions/runs/48022327770/job/147326237013"
+    },
+    {
+      "name": "test / e2e-vapor",
+      "workflow": "ci",
+      "executions": 1502,
+      "flakyFailures": 1,
+      "flakyRate": 0.000666,
+      "timeouts": 0,
+      "wastedSeconds": 44,
+      "lastFailureAt": "2026-11-25T08:11:35Z",
+      "lastFailureUrl": "https://github.com/vuejs/core/actions/runs/45574040524/job/139067418134"
+    },
+    {
+      "name": "continuous-release",
+      "workflow": "ci",
+      "executions": 1532,
+      "flakyFailures": 1,
+      "flakyRate": 0.000653,
+      "timeouts": 0,
+      "wastedSeconds": 37,
+      "lastFailureAt": "2026-12-02T12:02:18Z",
+      "lastFailureUrl": "https://github.com/vuejs/core/actions/runs/46876982575/job/143445627340"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 28,
+    "reruns": 28,
+    "wastedSeconds": 1454,
+    "medianWaitSeconds": 217
+  }
+}

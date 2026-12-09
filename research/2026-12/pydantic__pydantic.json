@@ -1,0 +1,107 @@
+{
+  "repo": "pydantic/pydantic",
+  "since": "2026-11-09T18:17:53.798Z",
+  "until": "2026-12-09T18:17:53.798Z",
+  "runs": 2945,
+  "jobs": [
+    {
+      "name": "Test macos-15-intel / 3.15t",
+      "workflow": "CI",
+      "executions": 463,
+      "flakyFailures": 3,
+      "flakyRate": 0.006479,
+      "timeouts": 0,
+      "wastedSeconds": 1110,
+      "lastFailureAt": "2026-11-25T11:32:55Z",
+      "lastFailureUrl": "https://github.com/pydantic/pydantic/actions/runs/45603578116/job/139168509561"
+    },
+    {
+      "name": "Test macos-15-intel / 3.15",
+      "workflow": "CI",
+      "executions": 461,
+      "flakyFailures": 1,
+      "flakyRate": 0.002169,
+      "timeouts": 0,
+      "wastedSeconds": 474,
+      "lastFailureAt": "2026-11-20T16:00:37Z",
+      "lastFailureUrl": "https://github.com/pydantic/pydantic/actions/runs/44767659644/job/136396517352"
+    },
+    {
+      "name": "Test windows-latest / pypy3.11",
+      "workflow": "CI",
+      "executions": 462,
+      "flakyFailures": 2,
+      "flakyRate": 0.004329,
+      "timeouts": 0,
+      "wastedSeconds": 397,
+      "lastFailureAt": "2026-11-29T14:42:25Z",
+      "lastFailureUrl": "https://github.com/pydantic/pydantic/actions/runs/46273886693/job/141380640464"
+    },
+    {
+      "name": "Test macos-latest / pypy3.11",
+      "workflow": "CI",
+      "executions": 461,
+      "flakyFailures": 1,
+      "flakyRate": 0.002169,
+      "timeouts": 0,
+      "wastedSeconds": 271,
+      "lastFailureAt": "2026-11-20T14:05:05Z",
+      "lastFailureUrl": "https://github.com/pydantic/pydantic/actions/runs/44749339872/job/136332844220"
+    },
+    {
+      "name": "Test macos-latest / 3.13",
+      "workflow": "CI",
+      "executions": 462,
+      "flakyFailures": 2,
+      "flakyRate": 0.004329,
+      "timeouts": 0,
+      "wastedSeconds": 213,
+      "lastFailureAt": "2026-11-20T14:02:21Z",
+      "lastFailureUrl": "https://github.com/pydantic/pydantic/actions/runs/44749339872/job/136332844241"
+    },
+    {
+      "name": "core / Test with debug build (pypy3.11)",
+      "workflow": "CI",
+      "executions": 461,
+      "flakyFailures": 1,
+      "flakyRate": 0.002169,
+      "timeouts": 0,
+      "wastedSeconds": 177,
+      "lastFailureAt": "2026-11-19T08:13:43Z",
+      "lastFailureUrl": "https://github.com/pydantic/pydantic/actions/runs/44485411502/job/135427514290"
+    },
+    {
+      "name": "docs-build",
+      "workflow": "CI",
+      "executions": 461,
+      "flakyFailures": 1,
+      "flakyRate": 0.002169,
+      "timeouts": 0,
+      "wastedSeconds": 107,
+      "lastFailureAt": "2026-11-23T13:31:58Z",
+      "lastFailureUrl": "https://github.com/pydantic/pydantic/actions/runs/45184534263/job/137726595371"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [
+    {
+      "name": "check",
+      "workflow": "CI",
+      "executions": 470,
+      "flakyFailures": 10,
+      "flakyRate": 0.021277,
+      "timeouts": 0,
+      "wastedSeconds": 37,
+      "lastFailureAt": "2026-11-29T14:46:12Z",
+      "lastFailureUrl": "https://github.com/pydantic/pydantic/actions/runs/46273886693/job/141383008191"
+    }
+  ],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 11,
+    "reruns": 10,
+    "wastedSeconds": 2749,
+    "medianWaitSeconds": 1147
+  }
+}

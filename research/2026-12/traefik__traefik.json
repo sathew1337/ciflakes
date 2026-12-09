@@ -1,0 +1,161 @@
+{
+  "repo": "traefik/traefik",
+  "since": "2026-11-09T19:11:43.932Z",
+  "until": "2026-12-09T19:11:43.932Z",
+  "runs": 6220,
+  "jobs": [
+    {
+      "name": "Unit tests",
+      "workflow": "Test Unit",
+      "executions": 522,
+      "flakyFailures": 7,
+      "flakyRate": 0.01341,
+      "timeouts": 0,
+      "wastedSeconds": 4779,
+      "lastFailureAt": "2026-12-04T13:54:17Z",
+      "lastFailureUrl": "https://github.com/traefik/traefik/actions/runs/47346687227/job/145088211643"
+    },
+    {
+      "name": "test-knative-conformance",
+      "workflow": "Test Knative conformance",
+      "executions": 14,
+      "flakyFailures": 3,
+      "flakyRate": 0.214286,
+      "timeouts": 3,
+      "wastedSeconds": 3639,
+      "lastFailureAt": "2026-11-20T10:47:24Z",
+      "lastFailureUrl": "https://github.com/traefik/traefik/actions/runs/44713565037/job/136230747052"
+    },
+    {
+      "name": "test-gateway-api-conformance",
+      "workflow": "Test K8s Gateway API conformance",
+      "executions": 60,
+      "flakyFailures": 2,
+      "flakyRate": 0.033333,
+      "timeouts": 0,
+      "wastedSeconds": 1787,
+      "lastFailureAt": "2026-11-23T11:15:26Z",
+      "lastFailureUrl": "https://github.com/traefik/traefik/actions/runs/45160757060/job/137645265934"
+    },
+    {
+      "name": "lint",
+      "workflow": "Validate",
+      "executions": 484,
+      "flakyFailures": 1,
+      "flakyRate": 0.002066,
+      "timeouts": 1,
+      "wastedSeconds": 902,
+      "lastFailureAt": "2026-12-02T14:31:54Z",
+      "lastFailureUrl": "https://github.com/traefik/traefik/actions/runs/46900749728/job/143529313349"
+    },
+    {
+      "name": "build (linux, arm, 7)",
+      "workflow": "Build Binaries",
+      "executions": 434,
+      "flakyFailures": 1,
+      "flakyRate": 0.002304,
+      "timeouts": 0,
+      "wastedSeconds": 678,
+      "lastFailureAt": "2026-11-18T14:06:57Z",
+      "lastFailureUrl": "https://github.com/traefik/traefik/actions/runs/44318534402/job/134851621365"
+    },
+    {
+      "name": "validate-generate",
+      "workflow": "Validate",
+      "executions": 482,
+      "flakyFailures": 1,
+      "flakyRate": 0.002075,
+      "timeouts": 0,
+      "wastedSeconds": 487,
+      "lastFailureAt": "2026-11-24T14:55:22Z",
+      "lastFailureUrl": "https://github.com/traefik/traefik/actions/runs/45416335794/job/138529323208"
+    },
+    {
+      "name": "build (linux, arm64)",
+      "workflow": "Build Binaries",
+      "executions": 434,
+      "flakyFailures": 1,
+      "flakyRate": 0.002304,
+      "timeouts": 0,
+      "wastedSeconds": 403,
+      "lastFailureAt": "2026-11-24T14:54:56Z",
+      "lastFailureUrl": "https://github.com/traefik/traefik/actions/runs/45416335917/job/138529965020"
+    },
+    {
+      "name": "build (windows, amd64)",
+      "workflow": "Build Binaries",
+      "executions": 434,
+      "flakyFailures": 1,
+      "flakyRate": 0.002304,
+      "timeouts": 0,
+      "wastedSeconds": 344,
+      "lastFailureAt": "2026-11-18T13:52:59Z",
+      "lastFailureUrl": "https://github.com/traefik/traefik/actions/runs/44317089982/job/134846534393"
+    },
+    {
+      "name": "build (linux, s390x)",
+      "workflow": "Build Binaries",
+      "executions": 433,
+      "flakyFailures": 2,
+      "flakyRate": 0.004619,
+      "timeouts": 0,
+      "wastedSeconds": 289,
+      "lastFailureAt": "2026-11-24T15:36:41Z",
+      "lastFailureUrl": "https://github.com/traefik/traefik/actions/runs/45426426241/job/138560172156"
+    },
+    {
+      "name": "validate",
+      "workflow": "Validate",
+      "executions": 482,
+      "flakyFailures": 1,
+      "flakyRate": 0.002075,
+      "timeouts": 0,
+      "wastedSeconds": 267,
+      "lastFailureAt": "2026-11-24T16:12:24Z",
+      "lastFailureUrl": "https://github.com/traefik/traefik/actions/runs/45433514989/job/138584979772"
+    },
+    {
+      "name": "test-integration (12, 11)",
+      "workflow": "Test Integration",
+      "executions": 514,
+      "flakyFailures": 2,
+      "flakyRate": 0.003891,
+      "timeouts": 0,
+      "wastedSeconds": 200,
+      "lastFailureAt": "2026-12-03T09:34:55Z",
+      "lastFailureUrl": "https://github.com/traefik/traefik/actions/runs/47076427575/job/144151197036"
+    },
+    {
+      "name": "build (darwin, amd64)",
+      "workflow": "Build Binaries",
+      "executions": 433,
+      "flakyFailures": 1,
+      "flakyRate": 0.002309,
+      "timeouts": 0,
+      "wastedSeconds": 162,
+      "lastFailureAt": "2026-11-24T16:11:41Z",
+      "lastFailureUrl": "https://github.com/traefik/traefik/actions/runs/45433515059/job/138585701124"
+    },
+    {
+      "name": "test-integration (12, 1)",
+      "workflow": "Test Integration",
+      "executions": 513,
+      "flakyFailures": 1,
+      "flakyRate": 0.001949,
+      "timeouts": 0,
+      "wastedSeconds": 134,
+      "lastFailureAt": "2026-11-13T08:38:40Z",
+      "lastFailureUrl": "https://github.com/traefik/traefik/actions/runs/43394351181/job/131782125829"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 24,
+    "reruns": 24,
+    "wastedSeconds": 14071,
+    "medianWaitSeconds": 874
+  }
+}

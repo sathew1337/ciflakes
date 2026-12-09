@@ -1,0 +1,40 @@
+{
+  "repo": "gohugoio/hugo",
+  "since": "2026-11-09T19:07:29.843Z",
+  "until": "2026-12-09T19:07:29.843Z",
+  "runs": 573,
+  "jobs": [
+    {
+      "name": "test (1.27.x, ubuntu-latest)",
+      "workflow": "Test",
+      "executions": 247,
+      "flakyFailures": 4,
+      "flakyRate": 0.016194,
+      "timeouts": 0,
+      "wastedSeconds": 2220,
+      "lastFailureAt": "2026-11-11T16:31:38Z",
+      "lastFailureUrl": "https://github.com/gohugoio/hugo/actions/runs/43038838401/job/130651282906"
+    },
+    {
+      "name": "test (1.27.x, windows-latest)",
+      "workflow": "Test",
+      "executions": 247,
+      "flakyFailures": 2,
+      "flakyRate": 0.008097,
+      "timeouts": 0,
+      "wastedSeconds": 1521,
+      "lastFailureAt": "2026-12-02T17:16:58Z",
+      "lastFailureUrl": "https://github.com/gohugoio/hugo/actions/runs/46929681996/job/143634407886"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 6,
+    "reruns": 6,
+    "wastedSeconds": 3741,
+    "medianWaitSeconds": 882
+  }
+}

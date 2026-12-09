@@ -1,0 +1,118 @@
+{
+  "repo": "vitejs/vite",
+  "since": "2026-11-09T15:54:54.840Z",
+  "until": "2026-12-09T15:54:54.840Z",
+  "runs": 5345,
+  "jobs": [
+    {
+      "name": "Build&Test: node-26, windows-latest",
+      "workflow": "CI",
+      "executions": 1012,
+      "flakyFailures": 62,
+      "flakyRate": 0.061265,
+      "timeouts": 0,
+      "wastedSeconds": 9303,
+      "lastFailureAt": "2026-12-08T04:39:10Z",
+      "lastFailureUrl": "https://github.com/vitejs/vite/actions/runs/47987826146/job/147212575537"
+    },
+    {
+      "name": "Build&Test: node-26, macos-latest",
+      "workflow": "CI",
+      "executions": 949,
+      "flakyFailures": 8,
+      "flakyRate": 0.00843,
+      "timeouts": 0,
+      "wastedSeconds": 1511,
+      "lastFailureAt": "2026-12-07T16:29:23Z",
+      "lastFailureUrl": "https://github.com/vitejs/vite/actions/runs/47866109904/job/146792890966"
+    },
+    {
+      "name": "Build&Test: node-20, ubuntu-latest",
+      "workflow": "CI",
+      "executions": 950,
+      "flakyFailures": 9,
+      "flakyRate": 0.009474,
+      "timeouts": 0,
+      "wastedSeconds": 1144,
+      "lastFailureAt": "2026-12-02T12:56:50Z",
+      "lastFailureUrl": "https://github.com/vitejs/vite/actions/runs/46885834579/job/143476820008"
+    },
+    {
+      "name": "Build&Test: node-22, ubuntu-latest",
+      "workflow": "CI",
+      "executions": 949,
+      "flakyFailures": 9,
+      "flakyRate": 0.009484,
+      "timeouts": 0,
+      "wastedSeconds": 771,
+      "lastFailureAt": "2026-11-28T11:44:23Z",
+      "lastFailureUrl": "https://github.com/vitejs/vite/actions/runs/46141227156/job/140967438602"
+    },
+    {
+      "name": "Build&Test: node-26, ubuntu-latest",
+      "workflow": "CI",
+      "executions": 947,
+      "flakyFailures": 6,
+      "flakyRate": 0.006336,
+      "timeouts": 0,
+      "wastedSeconds": 487,
+      "lastFailureAt": "2026-12-01T06:53:25Z",
+      "lastFailureUrl": "https://github.com/vitejs/vite/actions/runs/46593836422/job/142458060961"
+    },
+    {
+      "name": "Build&Test: node-24, ubuntu-latest",
+      "workflow": "CI",
+      "executions": 944,
+      "flakyFailures": 4,
+      "flakyRate": 0.004237,
+      "timeouts": 0,
+      "wastedSeconds": 426,
+      "lastFailureAt": "2026-11-24T10:19:20Z",
+      "lastFailureUrl": "https://github.com/vitejs/vite/actions/runs/45373237108/job/138372846299"
+    },
+    {
+      "name": "trigger",
+      "workflow": "ecosystem-ci trigger",
+      "executions": 322,
+      "flakyFailures": 2,
+      "flakyRate": 0.006211,
+      "timeouts": 0,
+      "wastedSeconds": 28,
+      "lastFailureAt": "2026-11-11T02:04:37Z",
+      "lastFailureUrl": "https://github.com/vitejs/vite/actions/runs/42943426768/job/130270404074"
+    },
+    {
+      "name": "Prepare release PR",
+      "workflow": "Prepare Release",
+      "executions": 9,
+      "flakyFailures": 1,
+      "flakyRate": 0.111111,
+      "timeouts": 0,
+      "wastedSeconds": 20,
+      "lastFailureAt": "2026-11-11T01:55:18Z",
+      "lastFailureUrl": "https://github.com/vitejs/vite/actions/runs/42942326485/job/130266838759"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [
+    {
+      "name": "Semantic Pull Request",
+      "workflow": "Semantic Pull Request",
+      "executions": 936,
+      "flakyFailures": 1,
+      "flakyRate": 0.001068,
+      "timeouts": 0,
+      "wastedSeconds": 6,
+      "lastFailureAt": "2026-11-18T15:04:36Z",
+      "lastFailureUrl": "https://github.com/vitejs/vite/actions/runs/44331363471/job/134896340080"
+    }
+  ],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 101,
+    "reruns": 86,
+    "wastedSeconds": 13690,
+    "medianWaitSeconds": 416
+  }
+}

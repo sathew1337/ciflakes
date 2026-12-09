@@ -1,0 +1,51 @@
+{
+  "repo": "tauri-apps/tauri",
+  "since": "2026-11-09T19:01:28.477Z",
+  "until": "2026-12-09T19:01:28.477Z",
+  "runs": 12350,
+  "jobs": [
+    {
+      "name": "test (windows-latest)",
+      "workflow": "test `@tauri-apps/cli`",
+      "executions": 305,
+      "flakyFailures": 2,
+      "flakyRate": 0.006557,
+      "timeouts": 0,
+      "wastedSeconds": 880,
+      "lastFailureAt": "2026-12-01T11:30:09Z",
+      "lastFailureUrl": "https://github.com/tauri-apps/tauri/actions/runs/46630277624/job/142602842125"
+    },
+    {
+      "name": "test (Windows, windows-latest)",
+      "workflow": "test `@tauri-apps/api` e2e",
+      "executions": 501,
+      "flakyFailures": 1,
+      "flakyRate": 0.001996,
+      "timeouts": 0,
+      "wastedSeconds": 250,
+      "lastFailureAt": "2026-11-12T01:24:17Z",
+      "lastFailureUrl": "https://github.com/tauri-apps/tauri/actions/runs/43133777407/job/130904085590"
+    },
+    {
+      "name": "Test armv7-unknown-linux-gnueabihf - node@24",
+      "workflow": "publish `@tauri-apps/cli`",
+      "executions": 4,
+      "flakyFailures": 1,
+      "flakyRate": 0.25,
+      "timeouts": 0,
+      "wastedSeconds": 39,
+      "lastFailureAt": "2026-11-28T13:46:02Z",
+      "lastFailureUrl": "https://github.com/tauri-apps/tauri/actions/runs/46150246056/job/140997959758"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 4,
+    "reruns": 4,
+    "wastedSeconds": 1169,
+    "medianWaitSeconds": 1449
+  }
+}

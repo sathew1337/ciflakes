@@ -1,0 +1,161 @@
+{
+  "repo": "biomejs/biome",
+  "since": "2026-11-09T17:23:06.880Z",
+  "until": "2026-12-09T17:23:06.880Z",
+  "runs": 20382,
+  "jobs": [
+    {
+      "name": "Bench Plugins",
+      "workflow": "Benchmarks",
+      "executions": 1895,
+      "flakyFailures": 10,
+      "flakyRate": 0.005277,
+      "timeouts": 0,
+      "wastedSeconds": 33724,
+      "lastFailureAt": "2026-11-24T18:02:55Z",
+      "lastFailureUrl": "https://github.com/biomejs/biome/actions/runs/45450805328/job/138647231104"
+    },
+    {
+      "name": "Bench JS / biome_js_analyze",
+      "workflow": "Benchmarks",
+      "executions": 1892,
+      "flakyFailures": 2,
+      "flakyRate": 0.001057,
+      "timeouts": 0,
+      "wastedSeconds": 2916,
+      "lastFailureAt": "2026-11-24T18:02:52Z",
+      "lastFailureUrl": "https://github.com/biomejs/biome/actions/runs/45450801516/job/138647207833"
+    },
+    {
+      "name": "Bench Service",
+      "workflow": "Benchmarks",
+      "executions": 1907,
+      "flakyFailures": 2,
+      "flakyRate": 0.001049,
+      "timeouts": 0,
+      "wastedSeconds": 2883,
+      "lastFailureAt": "2026-11-24T18:02:42Z",
+      "lastFailureUrl": "https://github.com/biomejs/biome/actions/runs/45450798600/job/138647173596"
+    },
+    {
+      "name": "Package win32-arm64",
+      "workflow": "Release",
+      "executions": 205,
+      "flakyFailures": 1,
+      "flakyRate": 0.004878,
+      "timeouts": 0,
+      "wastedSeconds": 2329,
+      "lastFailureAt": "2026-11-11T20:34:58Z",
+      "lastFailureUrl": "https://github.com/biomejs/biome/actions/runs/43091630372/job/130770378309"
+    },
+    {
+      "name": "Doc tests",
+      "workflow": "CI on main",
+      "executions": 207,
+      "flakyFailures": 1,
+      "flakyRate": 0.004831,
+      "timeouts": 0,
+      "wastedSeconds": 846,
+      "lastFailureAt": "2026-11-14T15:35:28Z",
+      "lastFailureUrl": "https://github.com/biomejs/biome/actions/runs/43609734105/job/132491910975"
+    },
+    {
+      "name": "Lint Rust Files",
+      "workflow": "CI on main",
+      "executions": 207,
+      "flakyFailures": 1,
+      "flakyRate": 0.004831,
+      "timeouts": 0,
+      "wastedSeconds": 727,
+      "lastFailureAt": "2026-11-14T15:33:29Z",
+      "lastFailureUrl": "https://github.com/biomejs/biome/actions/runs/43609734105/job/132491911282"
+    },
+    {
+      "name": "Test262 Coverage (depot-ubuntu-24.04-arm-16)",
+      "workflow": "CI on main",
+      "executions": 207,
+      "flakyFailures": 1,
+      "flakyRate": 0.004831,
+      "timeouts": 0,
+      "wastedSeconds": 668,
+      "lastFailureAt": "2026-11-14T15:32:30Z",
+      "lastFailureUrl": "https://github.com/biomejs/biome/actions/runs/43609734105/job/132491911193"
+    },
+    {
+      "name": "Bench CSS / biome_css_analyze",
+      "workflow": "Benchmarks",
+      "executions": 1869,
+      "flakyFailures": 1,
+      "flakyRate": 0.000535,
+      "timeouts": 0,
+      "wastedSeconds": 637,
+      "lastFailureAt": "2026-12-01T16:56:06Z",
+      "lastFailureUrl": "https://github.com/biomejs/biome/actions/runs/46694917707/job/142812548168"
+    },
+    {
+      "name": "Format Rust Files",
+      "workflow": "CI on main",
+      "executions": 207,
+      "flakyFailures": 1,
+      "flakyRate": 0.004831,
+      "timeouts": 0,
+      "wastedSeconds": 607,
+      "lastFailureAt": "2026-11-14T15:31:29Z",
+      "lastFailureUrl": "https://github.com/biomejs/biome/actions/runs/43609734105/job/132491911161"
+    },
+    {
+      "name": "Test (depot-ubuntu-24.04-arm-16)",
+      "workflow": "CI on main",
+      "executions": 207,
+      "flakyFailures": 1,
+      "flakyRate": 0.004831,
+      "timeouts": 0,
+      "wastedSeconds": 606,
+      "lastFailureAt": "2026-11-14T15:31:28Z",
+      "lastFailureUrl": "https://github.com/biomejs/biome/actions/runs/43609734105/job/132491911225"
+    },
+    {
+      "name": "Bench Configuration (biome_configuration)",
+      "workflow": "Benchmarks",
+      "executions": 1869,
+      "flakyFailures": 2,
+      "flakyRate": 0.00107,
+      "timeouts": 0,
+      "wastedSeconds": 476,
+      "lastFailureAt": "2026-12-01T16:49:27Z",
+      "lastFailureUrl": "https://github.com/biomejs/biome/actions/runs/46694917707/job/142812547753"
+    },
+    {
+      "name": "autofix",
+      "workflow": "autofix.ci",
+      "executions": 1913,
+      "flakyFailures": 1,
+      "flakyRate": 0.000523,
+      "timeouts": 0,
+      "wastedSeconds": 274,
+      "lastFailureAt": "2026-12-01T16:49:30Z",
+      "lastFailureUrl": "https://github.com/biomejs/biome/actions/runs/46694920176/job/142812155252"
+    },
+    {
+      "name": "Run zizmor 🌈",
+      "workflow": "GitHub Actions Security Analysis with zizmor 🌈",
+      "executions": 2100,
+      "flakyFailures": 1,
+      "flakyRate": 0.000476,
+      "timeouts": 0,
+      "wastedSeconds": 48,
+      "lastFailureAt": "2026-11-25T15:58:58Z",
+      "lastFailureUrl": "https://github.com/biomejs/biome/actions/runs/45650042992/job/139331749822"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 25,
+    "reruns": 19,
+    "wastedSeconds": 46741,
+    "medianWaitSeconds": 21077
+  }
+}
