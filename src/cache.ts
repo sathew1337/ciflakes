@@ -71,6 +71,8 @@ export function cacheDir(env: Record<string, string | undefined>, home: () => st
 const REPO_PATH = /^\/repos\/([^/]+)\/([^/]+)\//;
 const RUNS_PATH = /^\/repos\/[^/]+\/[^/]+\/actions\/runs$/;
 const JOBS_PATH = /^\/repos\/[^/]+\/[^/]+\/actions\/runs\/\d+\/jobs$/;
+/** Annotations are only read for completed jobs, whose annotations no longer change. */
+const ANNOTATIONS_PATH = /^\/repos\/[^/]+\/[^/]+\/check-runs\/\d+\/annotations$/;
 
 /** Where a URL is stored, or undefined for URLs that are not cached. */
 export function entryPath(dir: string, url: URL): string | undefined {
@@ -264,6 +266,7 @@ export function createCachedFetch(opts: CachedFetchOptions): {
     try {
       if (RUNS_PATH.test(url.pathname)) ({ body, finalAfter } = prepareRuns(url, text));
       else if (JOBS_PATH.test(url.pathname)) ({ body, finalAfter } = prepareJobs(text));
+      else if (ANNOTATIONS_PATH.test(url.pathname)) finalAfter = 0;
     } catch {
       // Unexpected shape: store it as is.
     }

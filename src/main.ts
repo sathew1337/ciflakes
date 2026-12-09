@@ -4,6 +4,7 @@ import { cacheDir, createCachedFetch, stripHints, type CacheStats } from "./cach
 import { describeError } from "./errors.js";
 import { createClient, getRateLimit } from "./github.js";
 import { formatRepo, parseRepo } from "./repo.js";
+import { cancelledBeforePass, findSameRunFlakes, findTimeouts } from "./detect.js";
 import { fetchJobs, selectRuns } from "./jobs.js";
 import { fetchRuns } from "./runs.js";
 import { resolveToken, type ResolvedToken } from "./token.js";
@@ -170,6 +171,15 @@ async function debugRuns(
         : undefined,
     });
     if (io.isTTY) io.stderr("\r\x1b[K");
+    const allJobs = [...jobs.jobs.values()].flat();
+    const timeouts = await findTimeouts(client, repo, cancelledBeforePass(allJobs));
+    const flakes = selected.flatMap((r) => findSameRunFlakes(r, jobs.jobs.get(r.id) ?? [], timeouts.timedOut));
+    const byJob = new Map<string, number>();
+    for (const f of flakes) {
+      const key = `${f.run.name} / ${f.jobName}`;
+      byJob.set(key, (byJob.get(key) ?? 0) + 1);
+    }
+    const top = [...byJob].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5);
     const inProgress = result.runs.filter((r) => r.status !== "completed").length;
     const jobCount = [...jobs.jobs.values()].reduce((n, js) => n + js.length, 0);
     const share = result.runs.length === 0 ? 0 : Math.round((jobs.requests / result.runs.length) * 100);
@@ -179,9 +189,14 @@ async function debugRuns(
         `runs: ${result.runs.length} (${inProgress} not completed)\n` +
         `runs with re-runs or mixed results: ${selected.length}\n` +
         `jobs: ${jobCount}\n` +
-        `requests: ${result.requests} for runs, ${jobs.requests} for jobs (${share}% of the run count)\n`,
+        `requests: ${result.requests} for runs, ${jobs.requests} for jobs (${share}% of the run count), ` +
+        `${timeouts.requests} for annotations\n` +
+        `re-run flakes: ${flakes.length} in ${new Set(flakes.map((f) => f.run.id)).size} runs, ` +
+        `${flakes.reduce((n, f) => n + f.timeouts, 0)} of them timeouts\n` +
+        top.map(([name, n]) => `  ${n}  ${name}\n`).join(""),
     );
-    if (opts.verbose) io.stderr(cacheReport(result.requests + jobs.requests, stats, dir));
+    const total = result.requests + jobs.requests + timeouts.requests;
+    if (opts.verbose) io.stderr(cacheReport(total, stats, dir));
     if (result.truncated) {
       io.stderr("Some minutes had more than 1,000 runs, so the list is incomplete.\n");
     }
