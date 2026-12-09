@@ -330,7 +330,7 @@ Not yet.
 It depends on how many runs the repository has. A repository with a few hundred runs a month finishes in seconds. One with thousands of runs can take a few minutes the first time. Later runs mostly read from the cache.
 
 **Where is the cache and how do I clear it?**
-In `~/.cache/ciflakes` (or `CIFLAKES_CACHE_DIR`). Delete the folder to clear it, or run once with `--no-cache`.
+In `~/.cache/ciflakes` (or `CIFLAKES_CACHE_DIR`). Delete the folder to clear it. To skip it for one run, use `--no-cache`.
 
 ## Contributing
 

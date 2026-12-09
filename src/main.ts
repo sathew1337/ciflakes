@@ -1,5 +1,6 @@
 import { parseArgs } from "node:util";
 import pkg from "../package.json" with { type: "json" };
+import { cacheDir, createCachedFetch, type CacheStats } from "./cache.js";
 import { describeError } from "./errors.js";
 import { createClient, getRateLimit } from "./github.js";
 import { formatRepo, parseRepo } from "./repo.js";
@@ -19,6 +20,8 @@ export interface Io {
   retryDelayMs?: number;
   /** Progress is drawn only when stderr is a terminal. */
   isTTY?: boolean;
+  /** Injected in tests. */
+  homedir?: () => string;
 }
 
 export const HELP = `ciflakes ${pkg.version}
@@ -31,6 +34,8 @@ Usage
 Options
   --days <n>       How many days back to look (default: 30)
   --token <token>  GitHub token (default: GITHUB_TOKEN, GH_TOKEN or \`gh auth token\`)
+  --no-cache       Ignore and don't write the local cache
+  --verbose        Print request counts and cache hits to stderr
   -h, --help       Show this help
   -v, --version    Show the version
 `;
@@ -49,6 +54,8 @@ export async function run(argv: string[], io: Io): Promise<number> {
         version: { type: "boolean", short: "v" },
         token: { type: "string" },
         days: { type: "string" },
+        "no-cache": { type: "boolean" },
+        verbose: { type: "boolean" },
       },
     });
   } catch (err) {
@@ -79,7 +86,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
 
   // Hidden helper for checking the token and the remaining rate limit.
   if (positionals[0] === "debug" && positionals[1] === "rate") {
-    return debugRate(token, io);
+    return debugRate(token, { cache: false, verbose: false }, io);
   }
 
   // Hidden helper for checking run counts against the Actions tab.
@@ -89,7 +96,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
       io.stderr("Usage: ciflakes debug runs <owner/repo> [--days <n>]\n");
       return 2;
     }
-    return debugRuns(repo, days, token, io);
+    return debugRuns(repo, days, token, { cache: !values["no-cache"], verbose: !!values.verbose }, io);
   }
 
   io.stderr("Analysis is not implemented yet. This is a placeholder release.\n");
@@ -105,22 +112,45 @@ function parseDays(value: string | undefined): number | undefined {
   return n >= 1 && n <= MAX_DAYS ? n : undefined;
 }
 
-function clientFor(token: ResolvedToken, io: Io) {
-  return createClient({
+interface RunOptions {
+  cache: boolean;
+  verbose: boolean;
+}
+
+function clientFor(token: ResolvedToken, opts: RunOptions, io: Io) {
+  const baseFetch = io.fetch ?? globalThis.fetch;
+  const dir = cacheDir(io.env, io.homedir);
+  const cached = opts.cache
+    ? createCachedFetch({ dir, fetch: baseFetch, now: () => io.now?.() ?? new Date() })
+    : undefined;
+  const client = createClient({
     token: token.token,
-    fetch: io.fetch,
+    fetch: cached?.fetch ?? io.fetch,
     warn: (m) => io.stderr(`${io.isTTY ? "\r\x1b[K" : ""}${m}\n`),
     retryDelayMs: io.retryDelayMs,
   });
+  return { client, stats: cached?.stats, dir };
+}
+
+function cacheReport(requests: number, stats: CacheStats | undefined, dir: string): string {
+  if (!stats) return `requests: ${requests}, cache off\n`;
+  const fromCache = stats.fresh + stats.revalidated;
+  const pct = requests === 0 ? 0 : Math.round((fromCache / requests) * 100);
+  return (
+    `requests: ${requests}, ${fromCache} from cache (${pct}%): ` +
+    `${stats.fresh} not sent, ${stats.revalidated} not modified, ${stats.downloaded} downloaded\n` +
+    `cache: ${dir}\n`
+  );
 }
 
 async function debugRuns(
   repo: { owner: string; repo: string },
   days: number,
   token: ResolvedToken,
+  opts: RunOptions,
   io: Io,
 ): Promise<number> {
-  const client = clientFor(token, io);
+  const { client, stats, dir } = clientFor(token, opts, io);
   const until = io.now?.() ?? new Date();
   const since = new Date(until.getTime() - days * 86_400_000);
   try {
@@ -139,6 +169,7 @@ async function debugRuns(
         `runs: ${result.runs.length} (${inProgress} not completed)\n` +
         `requests: ${result.requests}\n`,
     );
+    if (opts.verbose) io.stderr(cacheReport(result.requests, stats, dir));
     if (result.truncated) {
       io.stderr("Some minutes had more than 1,000 runs, so the list is incomplete.\n");
     }
@@ -150,8 +181,8 @@ async function debugRuns(
   }
 }
 
-async function debugRate(token: ResolvedToken, io: Io): Promise<number> {
-  const client = clientFor(token, io);
+async function debugRate(token: ResolvedToken, opts: RunOptions, io: Io): Promise<number> {
+  const { client } = clientFor(token, opts, io);
   try {
     const rate = await getRateLimit(client);
     const now = io.now?.() ?? new Date();

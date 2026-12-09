@@ -1,4 +1,12 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { run, type Io } from "../src/main.js";
+
+/** A fresh, empty cache directory, so tests never touch the real one. */
+export function tempCacheDir(): string {
+  return mkdtempSync(join(tmpdir(), "ciflakes-test-"));
+}
 
 export interface Captured {
   code: number;
@@ -11,6 +19,7 @@ export async function capture(argv: string[], io: Partial<Io> = {}): Promise<Cap
   let stderr = "";
   const code = await run(argv, {
     env: {},
+    homedir: tempCacheDir,
     ghToken: () => undefined,
     retryDelayMs: 0,
     ...io,
