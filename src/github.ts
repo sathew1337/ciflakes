@@ -18,6 +18,8 @@ export interface ClientOptions {
   warn: (message: string) => void;
   /** Base delay between retries of failed requests. Waits are 1x, then 4x. Tests set 0. */
   retryDelayMs?: number;
+  /** GitHub's client waits a second between writes. Tests turn this off. */
+  spaceWrites?: boolean;
 }
 
 /**
@@ -60,6 +62,7 @@ export function createClient(opts: ClientOptions): Client {
     request: { fetch: checkedFetch(opts.fetch ?? globalThis.fetch) },
     log: { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} },
     throttle: {
+      enabled: opts.spaceWrites ?? true,
       onRateLimit: (retryAfter, _options, _octokit, retryCount) => {
         if (retryCount > 0 || retryAfter > MAX_WAIT_SECONDS) return false;
         opts.warn(`GitHub rate limit reached, waiting ${retryAfter}s.`);
