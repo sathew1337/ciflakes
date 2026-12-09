@@ -1,0 +1,14 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ciflakes owner/repo > prints the report for the recorded sandbox 1`] = `
+"sathew1337/ciflakes-sandbox · last 1 day · 18 runs
+
+4 flaky failures in 2 jobs wasted 1m 21s of runner time (1 timeout) and took 4
+retries.
+Median wait before a retry: 16s.
+
+WASTED  FAILED  RUNS   RATE  JOB
+1m 12s       1     8  12.5%  Flaky / test (slow)
+    9s       3    10  30.0%  Flaky / test (random)
+"
+`;
