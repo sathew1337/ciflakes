@@ -1,0 +1,41 @@
+{
+  "repo": "fastify/fastify",
+  "since": "2026-11-09T17:09:00.838Z",
+  "until": "2026-12-09T17:09:00.838Z",
+  "runs": 1670,
+  "jobs": [
+    {
+      "name": "linkChecker",
+      "workflow": "Internal Links Check",
+      "executions": 121,
+      "flakyFailures": 1,
+      "flakyRate": 0.008264,
+      "timeouts": 0,
+      "wastedSeconds": 8,
+      "lastFailureAt": "2026-11-23T14:43:56Z",
+      "lastFailureUrl": "https://github.com/fastify/fastify/actions/runs/45197304796/job/137771089449"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [
+    {
+      "name": "pull-request-title-check",
+      "workflow": "pull request title check",
+      "executions": 203,
+      "flakyFailures": 1,
+      "flakyRate": 0.004926,
+      "timeouts": 0,
+      "wastedSeconds": 4,
+      "lastFailureAt": "2026-11-28T15:35:50Z",
+      "lastFailureUrl": "https://github.com/fastify/fastify/actions/runs/46160690275/job/141027107584"
+    }
+  ],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 1,
+    "reruns": 1,
+    "wastedSeconds": 8,
+    "medianWaitSeconds": 299
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "repo": "django/django",
+  "since": "2026-11-09T18:16:25.285Z",
+  "until": "2026-12-09T18:16:25.285Z",
+  "runs": 6784,
+  "jobs": [],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 0,
+    "reruns": 0,
+    "wastedSeconds": 0,
+    "medianWaitSeconds": null
+  }
+}

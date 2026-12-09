@@ -1,0 +1,74 @@
+{
+  "repo": "scikit-learn/scikit-learn",
+  "since": "2026-11-09T18:18:56.015Z",
+  "until": "2026-12-09T18:18:56.015Z",
+  "runs": 23139,
+  "jobs": [
+    {
+      "name": "macOS pylatest_conda_forge_arm",
+      "workflow": "Unit tests",
+      "executions": 942,
+      "flakyFailures": 1,
+      "flakyRate": 0.001062,
+      "timeouts": 0,
+      "wastedSeconds": 1682,
+      "lastFailureAt": "2026-11-26T19:42:35Z",
+      "lastFailureUrl": "https://github.com/scikit-learn/scikit-learn/actions/runs/45882059882/job/140123836791"
+    },
+    {
+      "name": "Build sdist and wheels / Build wheel for cp315-macosx_x86_64",
+      "workflow": "Wheel builder",
+      "executions": 812,
+      "flakyFailures": 1,
+      "flakyRate": 0.001232,
+      "timeouts": 0,
+      "wastedSeconds": 1390,
+      "lastFailureAt": "2026-12-08T08:13:41Z",
+      "lastFailureUrl": "https://github.com/scikit-learn/scikit-learn/actions/runs/48010570803/job/147287293886"
+    },
+    {
+      "name": "Linux x86-64 pymin_conda_forge_openblas_ubuntu_2204",
+      "workflow": "Unit tests",
+      "executions": 942,
+      "flakyFailures": 2,
+      "flakyRate": 0.002123,
+      "timeouts": 0,
+      "wastedSeconds": 798,
+      "lastFailureAt": "2026-12-01T16:45:12Z",
+      "lastFailureUrl": "https://github.com/scikit-learn/scikit-learn/actions/runs/46693447106/job/142807467294"
+    },
+    {
+      "name": "Build sdist and wheels / Build wheel for cp314t-win_arm64",
+      "workflow": "Wheel builder",
+      "executions": 812,
+      "flakyFailures": 1,
+      "flakyRate": 0.001232,
+      "timeouts": 0,
+      "wastedSeconds": 756,
+      "lastFailureAt": "2026-12-01T08:08:41Z",
+      "lastFailureUrl": "https://github.com/scikit-learn/scikit-learn/actions/runs/46602452138/job/142486879687"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [
+    {
+      "name": "Check all job statuses",
+      "workflow": "Unit tests",
+      "executions": 943,
+      "flakyFailures": 3,
+      "flakyRate": 0.003181,
+      "timeouts": 0,
+      "wastedSeconds": 12,
+      "lastFailureAt": "2026-12-01T17:05:25Z",
+      "lastFailureUrl": "https://github.com/scikit-learn/scikit-learn/actions/runs/46693447106/job/142826818414"
+    }
+  ],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 5,
+    "reruns": 5,
+    "wastedSeconds": 4626,
+    "medianWaitSeconds": 5462
+  }
+}

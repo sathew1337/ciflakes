@@ -1,0 +1,183 @@
+{
+  "repo": "pandas-dev/pandas",
+  "since": "2026-11-09T18:04:55.835Z",
+  "until": "2026-12-09T18:04:55.835Z",
+  "runs": 11926,
+  "jobs": [
+    {
+      "name": "Clang (ASAN/LSAN)",
+      "workflow": "Unit Tests",
+      "executions": 1592,
+      "flakyFailures": 22,
+      "flakyRate": 0.013819,
+      "timeouts": 0,
+      "wastedSeconds": 77393,
+      "lastFailureAt": "2026-12-07T17:45:32Z",
+      "lastFailureUrl": "https://github.com/pandas-dev/pandas/actions/runs/47869756191/job/146805719504"
+    },
+    {
+      "name": "macos-15 py314",
+      "workflow": "Unit Tests",
+      "executions": 1571,
+      "flakyFailures": 5,
+      "flakyRate": 0.003183,
+      "timeouts": 0,
+      "wastedSeconds": 11737,
+      "lastFailureAt": "2026-12-04T20:47:39Z",
+      "lastFailureUrl": "https://github.com/pandas-dev/pandas/actions/runs/47404783312/job/145292315448"
+    },
+    {
+      "name": "macos-15-intel py312",
+      "workflow": "Unit Tests",
+      "executions": 1569,
+      "flakyFailures": 3,
+      "flakyRate": 0.001912,
+      "timeouts": 2,
+      "wastedSeconds": 11128,
+      "lastFailureAt": "2026-12-04T21:41:54Z",
+      "lastFailureUrl": "https://github.com/pandas-dev/pandas/actions/runs/47404891747/job/145292706707"
+    },
+    {
+      "name": "macos-15-intel py313",
+      "workflow": "Unit Tests",
+      "executions": 1568,
+      "flakyFailures": 2,
+      "flakyRate": 0.001276,
+      "timeouts": 2,
+      "wastedSeconds": 10863,
+      "lastFailureAt": "2026-11-16T20:08:19Z",
+      "lastFailureUrl": "https://github.com/pandas-dev/pandas/actions/runs/43927946922/job/133512336516"
+    },
+    {
+      "name": "Pyarrow Nightly",
+      "workflow": "Unit Tests",
+      "executions": 1568,
+      "flakyFailures": 5,
+      "flakyRate": 0.003189,
+      "timeouts": 0,
+      "wastedSeconds": 3072,
+      "lastFailureAt": "2026-12-08T00:55:52Z",
+      "lastFailureUrl": "https://github.com/pandas-dev/pandas/actions/runs/47956854355/job/147108879609"
+    },
+    {
+      "name": "macos-15 py312",
+      "workflow": "Unit Tests",
+      "executions": 1567,
+      "flakyFailures": 1,
+      "flakyRate": 0.000638,
+      "timeouts": 0,
+      "wastedSeconds": 2821,
+      "lastFailureAt": "2026-11-17T04:02:38Z",
+      "lastFailureUrl": "https://github.com/pandas-dev/pandas/actions/runs/44008661655/job/133790066063"
+    },
+    {
+      "name": "macos-15-intel py314",
+      "workflow": "Unit Tests",
+      "executions": 1568,
+      "flakyFailures": 2,
+      "flakyRate": 0.001276,
+      "timeouts": 0,
+      "wastedSeconds": 2691,
+      "lastFailureAt": "2026-11-30T04:18:31Z",
+      "lastFailureUrl": "https://github.com/pandas-dev/pandas/actions/runs/46343903421/job/141601635493"
+    },
+    {
+      "name": "Locale: zh_CN",
+      "workflow": "Unit Tests",
+      "executions": 1567,
+      "flakyFailures": 3,
+      "flakyRate": 0.001914,
+      "timeouts": 0,
+      "wastedSeconds": 2205,
+      "lastFailureAt": "2026-11-11T16:50:54Z",
+      "lastFailureUrl": "https://github.com/pandas-dev/pandas/actions/runs/43060296938/job/130660707617"
+    },
+    {
+      "name": "Doc Build and Upload (ubuntu-24.04)",
+      "workflow": "Doc Build and Upload",
+      "executions": 1623,
+      "flakyFailures": 2,
+      "flakyRate": 0.001232,
+      "timeouts": 0,
+      "wastedSeconds": 1046,
+      "lastFailureAt": "2026-11-19T17:44:00Z",
+      "lastFailureUrl": "https://github.com/pandas-dev/pandas/actions/runs/44578897429/job/135753809784"
+    },
+    {
+      "name": "Doc Build and Upload (windows-2025)",
+      "workflow": "Doc Build and Upload",
+      "executions": 1624,
+      "flakyFailures": 3,
+      "flakyRate": 0.001847,
+      "timeouts": 0,
+      "wastedSeconds": 743,
+      "lastFailureAt": "2026-12-05T22:58:06Z",
+      "lastFailureUrl": "https://github.com/pandas-dev/pandas/actions/runs/47579334156/job/145859928059"
+    },
+    {
+      "name": "Locale: it_IT",
+      "workflow": "Unit Tests",
+      "executions": 1567,
+      "flakyFailures": 1,
+      "flakyRate": 0.000638,
+      "timeouts": 0,
+      "wastedSeconds": 391,
+      "lastFailureAt": "2026-11-11T16:45:09Z",
+      "lastFailureUrl": "https://github.com/pandas-dev/pandas/actions/runs/43060296938/job/130660707609"
+    },
+    {
+      "name": "macos-15-intel py311",
+      "workflow": "Unit Tests",
+      "executions": 1564,
+      "flakyFailures": 1,
+      "flakyRate": 0.000639,
+      "timeouts": 0,
+      "wastedSeconds": 130,
+      "lastFailureAt": "2026-12-03T17:40:03Z",
+      "lastFailureUrl": "https://github.com/pandas-dev/pandas/actions/runs/47164437802/job/144460500349"
+    },
+    {
+      "name": "maintenance",
+      "workflow": "Issue and PR maintenance",
+      "executions": 437,
+      "flakyFailures": 1,
+      "flakyRate": 0.002288,
+      "timeouts": 0,
+      "wastedSeconds": 109,
+      "lastFailureAt": "2026-11-28T01:08:51Z",
+      "lastFailureUrl": "https://github.com/pandas-dev/pandas/actions/runs/46091451991/job/140813072327"
+    },
+    {
+      "name": "windows-2025 py311",
+      "workflow": "Unit Tests",
+      "executions": 1564,
+      "flakyFailures": 1,
+      "flakyRate": 0.000639,
+      "timeouts": 0,
+      "wastedSeconds": 72,
+      "lastFailureAt": "2026-11-10T22:36:13Z",
+      "lastFailureUrl": "https://github.com/pandas-dev/pandas/actions/runs/42915889328/job/130178059790"
+    },
+    {
+      "name": "Type Checking",
+      "workflow": "Code Checks",
+      "executions": 1570,
+      "flakyFailures": 1,
+      "flakyRate": 0.000637,
+      "timeouts": 0,
+      "wastedSeconds": 31,
+      "lastFailureAt": "2026-11-21T17:13:36Z",
+      "lastFailureUrl": "https://github.com/pandas-dev/pandas/actions/runs/44928533810/job/136919861922"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 53,
+    "reruns": 45,
+    "wastedSeconds": 124432,
+    "medianWaitSeconds": 50974
+  }
+}

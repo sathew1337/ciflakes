@@ -1,0 +1,62 @@
+{
+  "repo": "rubocop/rubocop",
+  "since": "2026-11-09T20:20:37.201Z",
+  "until": "2026-12-09T20:20:37.201Z",
+  "runs": 2035,
+  "jobs": [
+    {
+      "name": "Ruby without Bundler",
+      "workflow": "Linting",
+      "executions": 721,
+      "flakyFailures": 1,
+      "flakyRate": 0.001387,
+      "timeouts": 0,
+      "wastedSeconds": 2932,
+      "lastFailureAt": "2026-11-12T17:34:38Z",
+      "lastFailureUrl": "https://github.com/rubocop/rubocop/actions/runs/43261776328/job/131334710307"
+    },
+    {
+      "name": "Spec - ubuntu 3.2",
+      "workflow": "CI",
+      "executions": 721,
+      "flakyFailures": 1,
+      "flakyRate": 0.001387,
+      "timeouts": 0,
+      "wastedSeconds": 531,
+      "lastFailureAt": "2026-12-03T06:52:05Z",
+      "lastFailureUrl": "https://github.com/rubocop/rubocop/actions/runs/47052181836/job/144066584547"
+    },
+    {
+      "name": "Ascii Spec - windows 2.7",
+      "workflow": "CI",
+      "executions": 721,
+      "flakyFailures": 1,
+      "flakyRate": 0.001387,
+      "timeouts": 0,
+      "wastedSeconds": 433,
+      "lastFailureAt": "2026-11-14T14:13:23Z",
+      "lastFailureUrl": "https://github.com/rubocop/rubocop/actions/runs/43603055288/job/132471733139"
+    },
+    {
+      "name": "Spec - ubuntu 3.0",
+      "workflow": "CI",
+      "executions": 721,
+      "flakyFailures": 1,
+      "flakyRate": 0.001387,
+      "timeouts": 0,
+      "wastedSeconds": 109,
+      "lastFailureAt": "2026-11-12T02:41:48Z",
+      "lastFailureUrl": "https://github.com/rubocop/rubocop/actions/runs/43142966308/job/130934094569"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 4,
+    "reruns": 4,
+    "wastedSeconds": 4005,
+    "medianWaitSeconds": 1267
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "repo": "rust-lang/rust-analyzer",
+  "since": "2026-11-09T18:23:38.050Z",
+  "until": "2026-12-09T18:23:38.050Z",
+  "runs": 1609,
+  "jobs": [
+    {
+      "name": "Rust (windows-latest)",
+      "workflow": "CI",
+      "executions": 316,
+      "flakyFailures": 1,
+      "flakyRate": 0.003165,
+      "timeouts": 0,
+      "wastedSeconds": 251,
+      "lastFailureAt": "2026-11-27T08:49:35Z",
+      "lastFailureUrl": "https://github.com/rust-lang/rust-analyzer/actions/runs/45968126823/job/140401655570"
+    },
+    {
+      "name": "TypeScript (windows-latest)",
+      "workflow": "CI",
+      "executions": 312,
+      "flakyFailures": 1,
+      "flakyRate": 0.003205,
+      "timeouts": 0,
+      "wastedSeconds": 91,
+      "lastFailureAt": "2026-11-10T09:11:22Z",
+      "lastFailureUrl": "https://github.com/rust-lang/rust-analyzer/actions/runs/42788350843/job/129735241126"
+    },
+    {
+      "name": "publish-extension (ovsx)",
+      "workflow": "release",
+      "executions": 36,
+      "flakyFailures": 1,
+      "flakyRate": 0.027778,
+      "timeouts": 0,
+      "wastedSeconds": 89,
+      "lastFailureAt": "2026-11-18T00:50:28Z",
+      "lastFailureUrl": "https://github.com/rust-lang/rust-analyzer/actions/runs/44207626983/job/134488629230"
+    },
+    {
+      "name": "Run zizmor",
+      "workflow": "Crabwatch",
+      "executions": 314,
+      "flakyFailures": 1,
+      "flakyRate": 0.003185,
+      "timeouts": 0,
+      "wastedSeconds": 12,
+      "lastFailureAt": "2026-11-20T07:29:26Z",
+      "lastFailureUrl": "https://github.com/rust-lang/rust-analyzer/actions/runs/44695301487/job/136150532713"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [
+    {
+      "name": "conclusion",
+      "workflow": "CI",
+      "executions": 317,
+      "flakyFailures": 2,
+      "flakyRate": 0.006309,
+      "timeouts": 0,
+      "wastedSeconds": 5,
+      "lastFailureAt": "2026-11-27T08:53:56Z",
+      "lastFailureUrl": "https://github.com/rust-lang/rust-analyzer/actions/runs/45968126823/job/140405314474"
+    }
+  ],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 4,
+    "reruns": 4,
+    "wastedSeconds": 443,
+    "medianWaitSeconds": 497
+  }
+}

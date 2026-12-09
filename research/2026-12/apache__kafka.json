@@ -1,0 +1,152 @@
+{
+  "repo": "apache/kafka",
+  "since": "2026-11-09T19:14:39.222Z",
+  "until": "2026-12-09T19:14:39.222Z",
+  "runs": 19793,
+  "jobs": [
+    {
+      "name": "build / JUnit tests Java 25",
+      "workflow": "CI",
+      "executions": 1648,
+      "flakyFailures": 11,
+      "flakyRate": 0.006675,
+      "timeouts": 0,
+      "wastedSeconds": 116830,
+      "lastFailureAt": "2026-12-02T12:54:51Z",
+      "lastFailureUrl": "https://github.com/apache/kafka/actions/runs/46856843845/job/143384305940"
+    },
+    {
+      "name": "build / JUnit tests Java 17",
+      "workflow": "CI",
+      "executions": 1645,
+      "flakyFailures": 9,
+      "flakyRate": 0.005471,
+      "timeouts": 0,
+      "wastedSeconds": 105764,
+      "lastFailureAt": "2026-12-01T14:41:33Z",
+      "lastFailureUrl": "https://github.com/apache/kafka/actions/runs/46639274650/job/142628447334"
+    },
+    {
+      "name": "build / Compile and Check (Merge Ref)",
+      "workflow": "CI",
+      "executions": 1676,
+      "flakyFailures": 1,
+      "flakyRate": 0.000597,
+      "timeouts": 0,
+      "wastedSeconds": 3481,
+      "lastFailureAt": "2026-11-12T12:27:11Z",
+      "lastFailureUrl": "https://github.com/apache/kafka/actions/runs/43209313548/job/131153302288"
+    },
+    {
+      "name": "build / JUnit tests Java 25 (new)",
+      "workflow": "CI",
+      "executions": 1630,
+      "flakyFailures": 1,
+      "flakyRate": 0.000613,
+      "timeouts": 0,
+      "wastedSeconds": 2941,
+      "lastFailureAt": "2026-11-20T12:47:40Z",
+      "lastFailureUrl": "https://github.com/apache/kafka/actions/runs/44721627523/job/136265650627"
+    },
+    {
+      "name": "build / JUnit tests Java 17 (flaky)",
+      "workflow": "CI",
+      "executions": 1633,
+      "flakyFailures": 3,
+      "flakyRate": 0.001837,
+      "timeouts": 0,
+      "wastedSeconds": 2137,
+      "lastFailureAt": "2026-12-01T22:33:23Z",
+      "lastFailureUrl": "https://github.com/apache/kafka/actions/runs/46750315626/job/143033930723"
+    },
+    {
+      "name": "build / JUnit tests Java 25 (flaky)",
+      "workflow": "CI",
+      "executions": 1630,
+      "flakyFailures": 1,
+      "flakyRate": 0.000613,
+      "timeouts": 0,
+      "wastedSeconds": 612,
+      "lastFailureAt": "2026-11-29T14:36:01Z",
+      "lastFailureUrl": "https://github.com/apache/kafka/actions/runs/46271518513/job/141377182245"
+    },
+    {
+      "name": "lint-pr",
+      "workflow": "Pull Request Linter",
+      "executions": 3043,
+      "flakyFailures": 10,
+      "flakyRate": 0.003286,
+      "timeouts": 0,
+      "wastedSeconds": 149,
+      "lastFailureAt": "2026-12-04T17:40:01Z",
+      "lastFailureUrl": "https://github.com/apache/kafka/actions/runs/47378527321/job/145200017819"
+    },
+    {
+      "name": "build / JUnit tests Java 17 (new)",
+      "workflow": "CI",
+      "executions": 1631,
+      "flakyFailures": 1,
+      "flakyRate": 0.000613,
+      "timeouts": 0,
+      "wastedSeconds": 146,
+      "lastFailureAt": "2026-12-01T11:46:35Z",
+      "lastFailureUrl": "https://github.com/apache/kafka/actions/runs/46634491717/job/142609300651"
+    },
+    {
+      "name": "upload-build-scan (build-scan-17-noflaky-nonew)",
+      "workflow": "Build Scans for KAFKA-21064 Gradle RAT plugin version upgrade; redundant custom style file is removed",
+      "executions": 1646,
+      "flakyFailures": 1,
+      "flakyRate": 0.000608,
+      "timeouts": 0,
+      "wastedSeconds": 59,
+      "lastFailureAt": "2026-11-20T15:37:16Z",
+      "lastFailureUrl": "https://github.com/apache/kafka/actions/runs/44754082433/job/136372245892"
+    },
+    {
+      "name": "Labeler",
+      "workflow": "Pull Request",
+      "executions": 1193,
+      "flakyFailures": 1,
+      "flakyRate": 0.000838,
+      "timeouts": 0,
+      "wastedSeconds": 26,
+      "lastFailureAt": "2026-11-25T16:02:22Z",
+      "lastFailureUrl": "https://github.com/apache/kafka/actions/runs/45650484427/job/139333403765"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [
+    {
+      "name": "build / CI checks completed",
+      "workflow": "CI",
+      "executions": 1708,
+      "flakyFailures": 23,
+      "flakyRate": 0.013466,
+      "timeouts": 0,
+      "wastedSeconds": 83,
+      "lastFailureAt": "2026-12-02T12:58:02Z",
+      "lastFailureUrl": "https://github.com/apache/kafka/actions/runs/46856843845/job/143476927987"
+    }
+  ],
+  "prCheckJobs": [
+    {
+      "name": "Add triage label",
+      "workflow": "Pull Request",
+      "executions": 1193,
+      "flakyFailures": 1,
+      "flakyRate": 0.000838,
+      "timeouts": 0,
+      "wastedSeconds": 15,
+      "lastFailureAt": "2026-11-25T16:02:11Z",
+      "lastFailureUrl": "https://github.com/apache/kafka/actions/runs/45650484427/job/139333403995"
+    }
+  ],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 39,
+    "reruns": 39,
+    "wastedSeconds": 232145,
+    "medianWaitSeconds": 9006
+  }
+}

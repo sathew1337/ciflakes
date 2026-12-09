@@ -1,0 +1,96 @@
+{
+  "repo": "rust-lang/cargo",
+  "since": "2026-11-09T19:05:19.188Z",
+  "until": "2026-12-09T19:05:19.188Z",
+  "runs": 1181,
+  "jobs": [
+    {
+      "name": "Tests Windows x86_64 gnu nightly",
+      "workflow": "CI",
+      "executions": 465,
+      "flakyFailures": 9,
+      "flakyRate": 0.019355,
+      "timeouts": 0,
+      "wastedSeconds": 9659,
+      "lastFailureAt": "2026-12-02T19:31:00Z",
+      "lastFailureUrl": "https://github.com/rust-lang/cargo/actions/runs/46948934742/job/143704664144"
+    },
+    {
+      "name": "Tests Linux x86_64 nightly",
+      "workflow": "CI",
+      "executions": 452,
+      "flakyFailures": 2,
+      "flakyRate": 0.004425,
+      "timeouts": 0,
+      "wastedSeconds": 1065,
+      "lastFailureAt": "2026-11-30T02:11:26Z",
+      "lastFailureUrl": "https://github.com/rust-lang/cargo/actions/runs/46338374853/job/141584033157"
+    },
+    {
+      "name": "Tests Linux aarch64 nightly",
+      "workflow": "CI",
+      "executions": 452,
+      "flakyFailures": 2,
+      "flakyRate": 0.004425,
+      "timeouts": 0,
+      "wastedSeconds": 950,
+      "lastFailureAt": "2026-11-25T04:59:53Z",
+      "lastFailureUrl": "https://github.com/rust-lang/cargo/actions/runs/45549694207/job/138987639668"
+    },
+    {
+      "name": "docs",
+      "workflow": "CI",
+      "executions": 453,
+      "flakyFailures": 6,
+      "flakyRate": 0.013245,
+      "timeouts": 0,
+      "wastedSeconds": 771,
+      "lastFailureAt": "2026-12-01T02:34:11Z",
+      "lastFailureUrl": "https://github.com/rust-lang/cargo/actions/runs/46561766175/job/142350721099"
+    },
+    {
+      "name": "Tests Linux aarch64 stable",
+      "workflow": "CI",
+      "executions": 452,
+      "flakyFailures": 1,
+      "flakyRate": 0.002212,
+      "timeouts": 0,
+      "wastedSeconds": 444,
+      "lastFailureAt": "2026-11-17T03:42:56Z",
+      "lastFailureUrl": "https://github.com/rust-lang/cargo/actions/runs/44011283376/job/133798615772"
+    },
+    {
+      "name": "resolver",
+      "workflow": "CI",
+      "executions": 446,
+      "flakyFailures": 1,
+      "flakyRate": 0.002242,
+      "timeouts": 0,
+      "wastedSeconds": 111,
+      "lastFailureAt": "2026-11-14T16:07:25Z",
+      "lastFailureUrl": "https://github.com/rust-lang/cargo/actions/runs/43613691081/job/132504021056"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [
+    {
+      "name": "conclusion",
+      "workflow": "CI",
+      "executions": 474,
+      "flakyFailures": 17,
+      "flakyRate": 0.035865,
+      "timeouts": 0,
+      "wastedSeconds": 53,
+      "lastFailureAt": "2026-12-02T19:31:25Z",
+      "lastFailureUrl": "https://github.com/rust-lang/cargo/actions/runs/46948934742/job/143718706882"
+    }
+  ],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 21,
+    "reruns": 20,
+    "wastedSeconds": 13000,
+    "medianWaitSeconds": 2053
+  }
+}

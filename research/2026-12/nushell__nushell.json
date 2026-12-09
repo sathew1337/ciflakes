@@ -1,0 +1,117 @@
+{
+  "repo": "nushell/nushell",
+  "since": "2026-11-09T18:28:24.643Z",
+  "until": "2026-12-09T18:28:24.643Z",
+  "runs": 3383,
+  "jobs": [
+    {
+      "name": "Linux / root",
+      "workflow": "Continuous Integration",
+      "executions": 912,
+      "flakyFailures": 9,
+      "flakyRate": 0.009868,
+      "timeouts": 0,
+      "wastedSeconds": 4705,
+      "lastFailureAt": "2026-12-01T03:31:27Z",
+      "lastFailureUrl": "https://github.com/nushell/nushell/actions/runs/46567516978/job/142370102852"
+    },
+    {
+      "name": "WASM / root",
+      "workflow": "Continuous Integration",
+      "executions": 902,
+      "flakyFailures": 3,
+      "flakyRate": 0.003326,
+      "timeouts": 0,
+      "wastedSeconds": 1460,
+      "lastFailureAt": "2026-11-18T00:50:23Z",
+      "lastFailureUrl": "https://github.com/nushell/nushell/actions/runs/44209190775/job/134482881196"
+    },
+    {
+      "name": "Windows / root",
+      "workflow": "Continuous Integration",
+      "executions": 907,
+      "flakyFailures": 3,
+      "flakyRate": 0.003308,
+      "timeouts": 0,
+      "wastedSeconds": 896,
+      "lastFailureAt": "2026-11-15T04:39:31Z",
+      "lastFailureUrl": "https://github.com/nushell/nushell/actions/runs/43677349905/job/132700292867"
+    },
+    {
+      "name": "Linux / lint",
+      "workflow": "Continuous Integration",
+      "executions": 893,
+      "flakyFailures": 2,
+      "flakyRate": 0.00224,
+      "timeouts": 0,
+      "wastedSeconds": 807,
+      "lastFailureAt": "2026-11-18T00:39:15Z",
+      "lastFailureUrl": "https://github.com/nushell/nushell/actions/runs/44207359397/job/134476636913"
+    },
+    {
+      "name": "Windows / nu-path / fuzz",
+      "workflow": "Continuous Integration",
+      "executions": 898,
+      "flakyFailures": 1,
+      "flakyRate": 0.001114,
+      "timeouts": 0,
+      "wastedSeconds": 797,
+      "lastFailureAt": "2026-11-18T00:44:32Z",
+      "lastFailureUrl": "https://github.com/nushell/nushell/actions/runs/44207359397/job/134476637552"
+    },
+    {
+      "name": "Linux / nu-path / fuzz",
+      "workflow": "Continuous Integration",
+      "executions": 901,
+      "flakyFailures": 2,
+      "flakyRate": 0.00222,
+      "timeouts": 0,
+      "wastedSeconds": 695,
+      "lastFailureAt": "2026-11-18T00:47:33Z",
+      "lastFailureUrl": "https://github.com/nushell/nushell/actions/runs/44207376201/job/134476694294"
+    },
+    {
+      "name": "Windows / lint",
+      "workflow": "Continuous Integration",
+      "executions": 889,
+      "flakyFailures": 1,
+      "flakyRate": 0.001125,
+      "timeouts": 0,
+      "wastedSeconds": 660,
+      "lastFailureAt": "2026-11-25T12:13:56Z",
+      "lastFailureUrl": "https://github.com/nushell/nushell/actions/runs/45609960279/job/139190595100"
+    },
+    {
+      "name": "Linux / nu-parser / fuzz",
+      "workflow": "Continuous Integration",
+      "executions": 901,
+      "flakyFailures": 1,
+      "flakyRate": 0.00111,
+      "timeouts": 0,
+      "wastedSeconds": 650,
+      "lastFailureAt": "2026-11-18T00:38:53Z",
+      "lastFailureUrl": "https://github.com/nushell/nushell/actions/runs/44207332390/job/134476545791"
+    },
+    {
+      "name": "Spell Check with Typos",
+      "workflow": "Typos",
+      "executions": 649,
+      "flakyFailures": 1,
+      "flakyRate": 0.001541,
+      "timeouts": 0,
+      "wastedSeconds": 8,
+      "lastFailureAt": "2026-11-30T22:04:53Z",
+      "lastFailureUrl": "https://github.com/nushell/nushell/actions/runs/46523351697/job/142217751100"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 23,
+    "reruns": 17,
+    "wastedSeconds": 10678,
+    "medianWaitSeconds": 41156
+  }
+}

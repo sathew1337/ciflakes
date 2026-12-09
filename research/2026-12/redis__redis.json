@@ -1,0 +1,183 @@
+{
+  "repo": "redis/redis",
+  "since": "2026-11-09T20:19:02.314Z",
+  "until": "2026-12-09T20:19:02.314Z",
+  "runs": 3272,
+  "jobs": [
+    {
+      "name": "test-valgrind-no-malloc-usable-size-test",
+      "workflow": "Daily",
+      "executions": 72,
+      "flakyFailures": 1,
+      "flakyRate": 0.013889,
+      "timeouts": 0,
+      "wastedSeconds": 11714,
+      "lastFailureAt": "2026-11-20T03:22:10Z",
+      "lastFailureUrl": "https://github.com/redis/redis/actions/runs/44643192335/job/135979153112"
+    },
+    {
+      "name": "test-sanitizer-address",
+      "workflow": "CI",
+      "executions": 646,
+      "flakyFailures": 12,
+      "flakyRate": 0.018576,
+      "timeouts": 0,
+      "wastedSeconds": 10810,
+      "lastFailureAt": "2026-12-09T11:35:58Z",
+      "lastFailureUrl": "https://github.com/redis/redis/actions/runs/48290055296/job/148254843443"
+    },
+    {
+      "name": "test-sanitizer-thread (clang)",
+      "workflow": "Daily",
+      "executions": 72,
+      "flakyFailures": 1,
+      "flakyRate": 0.013889,
+      "timeouts": 0,
+      "wastedSeconds": 7817,
+      "lastFailureAt": "2026-11-28T02:17:23Z",
+      "lastFailureUrl": "https://github.com/redis/redis/actions/runs/46086154963/job/140796086012"
+    },
+    {
+      "name": "code-coverage",
+      "workflow": "Codecov",
+      "executions": 640,
+      "flakyFailures": 4,
+      "flakyRate": 0.00625,
+      "timeouts": 0,
+      "wastedSeconds": 4599,
+      "lastFailureAt": "2026-12-04T15:46:56Z",
+      "lastFailureUrl": "https://github.com/redis/redis/actions/runs/47365121628/job/145152722263"
+    },
+    {
+      "name": "test-sanitizer-undefined (gcc)",
+      "workflow": "Daily",
+      "executions": 72,
+      "flakyFailures": 1,
+      "flakyRate": 0.013889,
+      "timeouts": 0,
+      "wastedSeconds": 2934,
+      "lastFailureAt": "2026-12-04T00:58:14Z",
+      "lastFailureUrl": "https://github.com/redis/redis/actions/runs/47233794817/job/144707463061"
+    },
+    {
+      "name": "test-ubuntu-latest",
+      "workflow": "CI",
+      "executions": 638,
+      "flakyFailures": 2,
+      "flakyRate": 0.003135,
+      "timeouts": 0,
+      "wastedSeconds": 2371,
+      "lastFailureAt": "2026-11-18T12:08:18Z",
+      "lastFailureUrl": "https://github.com/redis/redis/actions/runs/44297751940/job/134779112417"
+    },
+    {
+      "name": "test-ubuntu-32bit",
+      "workflow": "Daily",
+      "executions": 72,
+      "flakyFailures": 1,
+      "flakyRate": 0.013889,
+      "timeouts": 0,
+      "wastedSeconds": 2213,
+      "lastFailureAt": "2026-11-20T00:43:49Z",
+      "lastFailureUrl": "https://github.com/redis/redis/actions/runs/44643192335/job/135979152913"
+    },
+    {
+      "name": "test-sanitizer-memory",
+      "workflow": "Daily",
+      "executions": 72,
+      "flakyFailures": 1,
+      "flakyRate": 0.013889,
+      "timeouts": 0,
+      "wastedSeconds": 1875,
+      "lastFailureAt": "2026-12-06T00:39:23Z",
+      "lastFailureUrl": "https://github.com/redis/redis/actions/runs/47586113836/job/145881406536"
+    },
+    {
+      "name": "build-old-chain-jemalloc",
+      "workflow": "CI",
+      "executions": 637,
+      "flakyFailures": 4,
+      "flakyRate": 0.006279,
+      "timeouts": 0,
+      "wastedSeconds": 1786,
+      "lastFailureAt": "2026-12-01T14:40:22Z",
+      "lastFailureUrl": "https://github.com/redis/redis/actions/runs/46669459396/job/142720364013"
+    },
+    {
+      "name": "test-ubuntu-jemalloc",
+      "workflow": "Daily",
+      "executions": 72,
+      "flakyFailures": 1,
+      "flakyRate": 0.013889,
+      "timeouts": 0,
+      "wastedSeconds": 1767,
+      "lastFailureAt": "2026-12-05T00:36:32Z",
+      "lastFailureUrl": "https://github.com/redis/redis/actions/runs/47451988644/job/145455840792"
+    },
+    {
+      "name": "test-ubuntu-arm-libc-malloc",
+      "workflow": "Daily",
+      "executions": 71,
+      "flakyFailures": 1,
+      "flakyRate": 0.014085,
+      "timeouts": 0,
+      "wastedSeconds": 1501,
+      "lastFailureAt": "2026-12-06T00:33:10Z",
+      "lastFailureUrl": "https://github.com/redis/redis/actions/runs/47586113836/job/145881406393"
+    },
+    {
+      "name": "test-sanitizer-undefined (clang)",
+      "workflow": "Daily",
+      "executions": 72,
+      "flakyFailures": 1,
+      "flakyRate": 0.013889,
+      "timeouts": 0,
+      "wastedSeconds": 1496,
+      "lastFailureAt": "2026-12-06T00:33:03Z",
+      "lastFailureUrl": "https://github.com/redis/redis/actions/runs/47586113836/job/145881406659"
+    },
+    {
+      "name": "test-modules-x64-focal",
+      "workflow": "Modules Build Flow",
+      "executions": 12,
+      "flakyFailures": 3,
+      "flakyRate": 0.25,
+      "timeouts": 0,
+      "wastedSeconds": 898,
+      "lastFailureAt": "2026-11-17T16:35:25Z",
+      "lastFailureUrl": "https://github.com/redis/redis/actions/runs/44126522431/job/134191708413"
+    },
+    {
+      "name": "test-modules-arm64-focal",
+      "workflow": "Modules Build Flow",
+      "executions": 11,
+      "flakyFailures": 2,
+      "flakyRate": 0.181818,
+      "timeouts": 0,
+      "wastedSeconds": 586,
+      "lastFailureAt": "2026-11-17T16:34:10Z",
+      "lastFailureUrl": "https://github.com/redis/redis/actions/runs/44126522431/job/134191708633"
+    },
+    {
+      "name": "test-external-cluster",
+      "workflow": "External Server Tests",
+      "executions": 667,
+      "flakyFailures": 2,
+      "flakyRate": 0.002999,
+      "timeouts": 0,
+      "wastedSeconds": 459,
+      "lastFailureAt": "2026-11-27T10:42:24Z",
+      "lastFailureUrl": "https://github.com/redis/redis/actions/runs/45983806674/job/140454142777"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 37,
+    "reruns": 31,
+    "wastedSeconds": 52826,
+    "medianWaitSeconds": 4982
+  }
+}

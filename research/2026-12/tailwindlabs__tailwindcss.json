@@ -1,0 +1,95 @@
+{
+  "repo": "tailwindlabs/tailwindcss",
+  "since": "2026-11-09T17:25:57.970Z",
+  "until": "2026-12-09T17:25:57.970Z",
+  "runs": 752,
+  "jobs": [
+    {
+      "name": "Windows /  postcss",
+      "workflow": "Integration Tests",
+      "executions": 229,
+      "flakyFailures": 1,
+      "flakyRate": 0.004367,
+      "timeouts": 1,
+      "wastedSeconds": 2100,
+      "lastFailureAt": "2026-11-20T15:05:57Z",
+      "lastFailureUrl": "https://github.com/tailwindlabs/tailwindcss/actions/runs/44092046345/job/136349455356"
+    },
+    {
+      "name": "Linux",
+      "workflow": "CI",
+      "executions": 328,
+      "flakyFailures": 2,
+      "flakyRate": 0.006098,
+      "timeouts": 1,
+      "wastedSeconds": 2054,
+      "lastFailureAt": "2026-12-07T16:16:09Z",
+      "lastFailureUrl": "https://github.com/tailwindlabs/tailwindcss/actions/runs/47857964061/job/146764234587"
+    },
+    {
+      "name": "Linux /  vite",
+      "workflow": "Integration Tests",
+      "executions": 335,
+      "flakyFailures": 3,
+      "flakyRate": 0.008955,
+      "timeouts": 0,
+      "wastedSeconds": 820,
+      "lastFailureAt": "2026-11-25T14:50:41Z",
+      "lastFailureUrl": "https://github.com/tailwindlabs/tailwindcss/actions/runs/45637685757/job/139287446428"
+    },
+    {
+      "name": "macOS /  vite",
+      "workflow": "Integration Tests",
+      "executions": 229,
+      "flakyFailures": 1,
+      "flakyRate": 0.004367,
+      "timeouts": 0,
+      "wastedSeconds": 599,
+      "lastFailureAt": "2026-12-07T15:53:21Z",
+      "lastFailureUrl": "https://github.com/tailwindlabs/tailwindcss/actions/runs/46488122522/job/146762388285"
+    },
+    {
+      "name": "Windows",
+      "workflow": "CI",
+      "executions": 230,
+      "flakyFailures": 1,
+      "flakyRate": 0.004348,
+      "timeouts": 0,
+      "wastedSeconds": 264,
+      "lastFailureAt": "2026-11-16T22:14:59Z",
+      "lastFailureUrl": "https://github.com/tailwindlabs/tailwindcss/actions/runs/43967446415/job/133650492514"
+    },
+    {
+      "name": "Windows /  webpack",
+      "workflow": "Integration Tests",
+      "executions": 229,
+      "flakyFailures": 1,
+      "flakyRate": 0.004367,
+      "timeouts": 0,
+      "wastedSeconds": 215,
+      "lastFailureAt": "2026-11-10T23:00:04Z",
+      "lastFailureUrl": "https://github.com/tailwindlabs/tailwindcss/actions/runs/42919010328/job/130188940058"
+    },
+    {
+      "name": "Windows /  vite",
+      "workflow": "Integration Tests",
+      "executions": 229,
+      "flakyFailures": 1,
+      "flakyRate": 0.004367,
+      "timeouts": 0,
+      "wastedSeconds": 182,
+      "lastFailureAt": "2026-11-17T11:04:52Z",
+      "lastFailureUrl": "https://github.com/tailwindlabs/tailwindcss/actions/runs/44070236097/job/133994294317"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 10,
+    "reruns": 10,
+    "wastedSeconds": 6234,
+    "medianWaitSeconds": 201
+  }
+}

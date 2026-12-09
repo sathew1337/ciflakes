@@ -1,0 +1,40 @@
+{
+  "repo": "composer/composer",
+  "since": "2026-11-09T20:24:52.970Z",
+  "until": "2026-12-09T20:24:52.970Z",
+  "runs": 1677,
+  "jobs": [
+    {
+      "name": "CI (7.4, macos-latest, locked, false)",
+      "workflow": "Continuous Integration",
+      "executions": 305,
+      "flakyFailures": 2,
+      "flakyRate": 0.006557,
+      "timeouts": 0,
+      "wastedSeconds": 89,
+      "lastFailureAt": "2026-12-08T09:36:31Z",
+      "lastFailureUrl": "https://github.com/composer/composer/actions/runs/48031008313/job/147355688977"
+    },
+    {
+      "name": "PHPStan (7.2, false)",
+      "workflow": "PHPStan",
+      "executions": 306,
+      "flakyFailures": 1,
+      "flakyRate": 0.003268,
+      "timeouts": 0,
+      "wastedSeconds": 68,
+      "lastFailureAt": "2026-12-04T15:36:33Z",
+      "lastFailureUrl": "https://github.com/composer/composer/actions/runs/47366482218/job/145157532510"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 3,
+    "reruns": 3,
+    "wastedSeconds": 157,
+    "medianWaitSeconds": 1189
+  }
+}

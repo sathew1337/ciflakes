@@ -1,0 +1,17 @@
+{
+  "repo": "caddyserver/caddy",
+  "since": "2026-11-09T19:11:18.907Z",
+  "until": "2026-12-09T19:11:18.907Z",
+  "runs": 805,
+  "jobs": [],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 0,
+    "reruns": 0,
+    "wastedSeconds": 0,
+    "medianWaitSeconds": null
+  }
+}

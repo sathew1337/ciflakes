@@ -1,0 +1,29 @@
+{
+  "repo": "sveltejs/svelte",
+  "since": "2026-11-09T15:55:05.883Z",
+  "until": "2026-12-09T15:55:05.883Z",
+  "runs": 4785,
+  "jobs": [
+    {
+      "name": "Tests (20, windows-latest)",
+      "workflow": "CI",
+      "executions": 1133,
+      "flakyFailures": 4,
+      "flakyRate": 0.00353,
+      "timeouts": 0,
+      "wastedSeconds": 904,
+      "lastFailureAt": "2026-11-20T23:17:58Z",
+      "lastFailureUrl": "https://github.com/sveltejs/svelte/actions/runs/44835244765/job/136629869748"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 4,
+    "reruns": 4,
+    "wastedSeconds": 904,
+    "medianWaitSeconds": 87
+  }
+}

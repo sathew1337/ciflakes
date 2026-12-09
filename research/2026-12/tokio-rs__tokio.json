@@ -1,0 +1,140 @@
+{
+  "repo": "tokio-rs/tokio",
+  "since": "2026-11-09T20:29:18.852Z",
+  "until": "2026-12-09T20:29:18.852Z",
+  "runs": 1851,
+  "jobs": [
+    {
+      "name": "FreeBSD x86_64",
+      "workflow": "CI",
+      "executions": 315,
+      "flakyFailures": 4,
+      "flakyRate": 0.012698,
+      "timeouts": 1,
+      "wastedSeconds": 24542,
+      "lastFailureAt": "2026-12-07T19:17:42Z",
+      "lastFailureUrl": "https://github.com/tokio-rs/tokio/actions/runs/47828657558/job/146662518539"
+    },
+    {
+      "name": "Stress Test (simple_echo_tcp)",
+      "workflow": "Stress Test",
+      "executions": 314,
+      "flakyFailures": 11,
+      "flakyRate": 0.035032,
+      "timeouts": 0,
+      "wastedSeconds": 9708,
+      "lastFailureAt": "2026-11-16T17:34:51Z",
+      "lastFailureUrl": "https://github.com/tokio-rs/tokio/actions/runs/43913258004/job/133460516735"
+    },
+    {
+      "name": "valgrind",
+      "workflow": "CI",
+      "executions": 325,
+      "flakyFailures": 10,
+      "flakyRate": 0.030769,
+      "timeouts": 0,
+      "wastedSeconds": 7011,
+      "lastFailureAt": "2026-11-16T17:41:29Z",
+      "lastFailureUrl": "https://github.com/tokio-rs/tokio/actions/runs/43915028399/job/133482547077"
+    },
+    {
+      "name": "Test io_uring on Linux 4.19.325 / build",
+      "workflow": "CI",
+      "executions": 314,
+      "flakyFailures": 2,
+      "flakyRate": 0.006369,
+      "timeouts": 0,
+      "wastedSeconds": 1184,
+      "lastFailureAt": "2026-11-19T12:37:36Z",
+      "lastFailureUrl": "https://github.com/tokio-rs/tokio/actions/runs/44524446753/job/135562252272"
+    },
+    {
+      "name": "FreeBSD i686",
+      "workflow": "CI",
+      "executions": 312,
+      "flakyFailures": 1,
+      "flakyRate": 0.003205,
+      "timeouts": 0,
+      "wastedSeconds": 1131,
+      "lastFailureAt": "2026-11-19T03:46:59Z",
+      "lastFailureUrl": "https://github.com/tokio-rs/tokio/actions/runs/44451429470/job/135316722885"
+    },
+    {
+      "name": "cross-test-with-parking_lot (aarch64-pc-windows-msvc, windows-11-arm)",
+      "workflow": "CI",
+      "executions": 312,
+      "flakyFailures": 1,
+      "flakyRate": 0.003205,
+      "timeouts": 0,
+      "wastedSeconds": 461,
+      "lastFailureAt": "2026-11-22T19:34:43Z",
+      "lastFailureUrl": "https://github.com/tokio-rs/tokio/actions/runs/45060630322/job/137325957852"
+    },
+    {
+      "name": "test tokio full (windows-latest)",
+      "workflow": "CI",
+      "executions": 312,
+      "flakyFailures": 1,
+      "flakyRate": 0.003205,
+      "timeouts": 0,
+      "wastedSeconds": 124,
+      "lastFailureAt": "2026-12-08T19:57:33Z",
+      "lastFailureUrl": "https://github.com/tokio-rs/tokio/actions/runs/48147466825/job/147766218782"
+    },
+    {
+      "name": "Test io_uring on Linux 7.3.5 / build",
+      "workflow": "CI",
+      "executions": 298,
+      "flakyFailures": 1,
+      "flakyRate": 0.003356,
+      "timeouts": 0,
+      "wastedSeconds": 100,
+      "lastFailureAt": "2026-11-19T04:47:16Z",
+      "lastFailureUrl": "https://github.com/tokio-rs/tokio/actions/runs/44459715755/job/135344112306"
+    },
+    {
+      "name": "clippy",
+      "workflow": "CI",
+      "executions": 312,
+      "flakyFailures": 1,
+      "flakyRate": 0.003205,
+      "timeouts": 0,
+      "wastedSeconds": 37,
+      "lastFailureAt": "2026-12-01T11:05:17Z",
+      "lastFailureUrl": "https://github.com/tokio-rs/tokio/actions/runs/46632897902/job/142591783608"
+    },
+    {
+      "name": "Test hyper (macos-latest)",
+      "workflow": "CI",
+      "executions": 312,
+      "flakyFailures": 1,
+      "flakyRate": 0.003205,
+      "timeouts": 0,
+      "wastedSeconds": 10,
+      "lastFailureAt": "2026-11-21T23:46:25Z",
+      "lastFailureUrl": "https://github.com/tokio-rs/tokio/actions/runs/44963262755/job/137026928623"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [
+    {
+      "name": "Test Quinn (macos-latest)",
+      "workflow": "CI",
+      "executions": 312,
+      "flakyFailures": 1,
+      "flakyRate": 0.003205,
+      "timeouts": 0,
+      "wastedSeconds": 6,
+      "lastFailureAt": "2026-11-21T23:46:45Z",
+      "lastFailureUrl": "https://github.com/tokio-rs/tokio/actions/runs/44963262755/job/137026928938"
+    }
+  ],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 33,
+    "reruns": 32,
+    "wastedSeconds": 44308,
+    "medianWaitSeconds": 2627
+  }
+}

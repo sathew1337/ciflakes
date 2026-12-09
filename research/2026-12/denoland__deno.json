@@ -1,0 +1,250 @@
+{
+  "repo": "denoland/deno",
+  "since": "2026-11-09T17:08:51.743Z",
+  "until": "2026-12-09T17:08:51.743Z",
+  "runs": 514,
+  "jobs": [
+    {
+      "name": "build release macos-aarch64",
+      "workflow": "ci",
+      "executions": 236,
+      "flakyFailures": 2,
+      "flakyRate": 0.008475,
+      "timeouts": 2,
+      "wastedSeconds": 28877,
+      "lastFailureAt": "2026-12-08T17:10:46Z",
+      "lastFailureUrl": "https://github.com/denoland/deno/actions/runs/48067171933/job/147480226861"
+    },
+    {
+      "name": "build release windows-aarch64",
+      "workflow": "ci",
+      "executions": 235,
+      "flakyFailures": 3,
+      "flakyRate": 0.012766,
+      "timeouts": 0,
+      "wastedSeconds": 9373,
+      "lastFailureAt": "2026-12-08T23:46:40Z",
+      "lastFailureUrl": "https://github.com/denoland/deno/actions/runs/48067171933/job/147893862522"
+    },
+    {
+      "name": "build release macos-x86_64",
+      "workflow": "ci",
+      "executions": 234,
+      "flakyFailures": 1,
+      "flakyRate": 0.004274,
+      "timeouts": 0,
+      "wastedSeconds": 8964,
+      "lastFailureAt": "2026-12-08T15:39:33Z",
+      "lastFailureUrl": "https://github.com/denoland/deno/actions/runs/48067171933/job/147480228050"
+    },
+    {
+      "name": "test unit debug macos-aarch64",
+      "workflow": "ci",
+      "executions": 233,
+      "flakyFailures": 2,
+      "flakyRate": 0.008584,
+      "timeouts": 0,
+      "wastedSeconds": 3460,
+      "lastFailureAt": "2026-12-07T19:12:43Z",
+      "lastFailureUrl": "https://github.com/denoland/deno/actions/runs/47892863649/job/146891404861"
+    },
+    {
+      "name": "test (linux, ubuntu-latest, 2, 3, (3/3))",
+      "workflow": "node_compat_test",
+      "executions": 30,
+      "flakyFailures": 1,
+      "flakyRate": 0.033333,
+      "timeouts": 1,
+      "wastedSeconds": 2100,
+      "lastFailureAt": "2026-11-19T10:40:08Z",
+      "lastFailureUrl": "https://github.com/denoland/deno/actions/runs/44502318584/job/135484983618"
+    },
+    {
+      "name": "test node_compat (1/3) release macos-x86_64",
+      "workflow": "ci",
+      "executions": 233,
+      "flakyFailures": 1,
+      "flakyRate": 0.004292,
+      "timeouts": 0,
+      "wastedSeconds": 1564,
+      "lastFailureAt": "2026-12-08T15:50:03Z",
+      "lastFailureUrl": "https://github.com/denoland/deno/actions/runs/48066952796/job/147571558247"
+    },
+    {
+      "name": "test specs (1/2) debug macos-x86_64",
+      "workflow": "ci",
+      "executions": 234,
+      "flakyFailures": 2,
+      "flakyRate": 0.008547,
+      "timeouts": 0,
+      "wastedSeconds": 1470,
+      "lastFailureAt": "2026-11-27T10:03:09Z",
+      "lastFailureUrl": "https://github.com/denoland/deno/actions/runs/45974784014/job/140430528627"
+    },
+    {
+      "name": "test specs (1/2) debug linux-aarch64",
+      "workflow": "ci",
+      "executions": 236,
+      "flakyFailures": 3,
+      "flakyRate": 0.012712,
+      "timeouts": 0,
+      "wastedSeconds": 955,
+      "lastFailureAt": "2026-12-07T12:13:46Z",
+      "lastFailureUrl": "https://github.com/denoland/deno/actions/runs/47194172702/job/146621225639"
+    },
+    {
+      "name": "test integration (1/2) debug macos-x86_64",
+      "workflow": "ci",
+      "executions": 233,
+      "flakyFailures": 1,
+      "flakyRate": 0.004292,
+      "timeouts": 0,
+      "wastedSeconds": 814,
+      "lastFailureAt": "2026-12-03T12:18:27Z",
+      "lastFailureUrl": "https://github.com/denoland/deno/actions/runs/47100809059/job/144238137531"
+    },
+    {
+      "name": "test integration (1/2) debug linux-x86_64",
+      "workflow": "ci",
+      "executions": 232,
+      "flakyFailures": 1,
+      "flakyRate": 0.00431,
+      "timeouts": 0,
+      "wastedSeconds": 785,
+      "lastFailureAt": "2026-12-08T13:52:46Z",
+      "lastFailureUrl": "https://github.com/denoland/deno/actions/runs/48066952796/job/147498977610"
+    },
+    {
+      "name": "test specs (1/2) debug linux-x86_64",
+      "workflow": "ci",
+      "executions": 234,
+      "flakyFailures": 2,
+      "flakyRate": 0.008547,
+      "timeouts": 0,
+      "wastedSeconds": 696,
+      "lastFailureAt": "2026-11-27T09:59:01Z",
+      "lastFailureUrl": "https://github.com/denoland/deno/actions/runs/45975057765/job/140432446294"
+    },
+    {
+      "name": "test specs (1/2) release linux-x86_64",
+      "workflow": "ci",
+      "executions": 234,
+      "flakyFailures": 2,
+      "flakyRate": 0.008547,
+      "timeouts": 0,
+      "wastedSeconds": 677,
+      "lastFailureAt": "2026-11-27T10:57:09Z",
+      "lastFailureUrl": "https://github.com/denoland/deno/actions/runs/45975057765/job/140460481858"
+    },
+    {
+      "name": "test (darwin, macos-latest, 2, 3, (3/3))",
+      "workflow": "node_compat_test",
+      "executions": 30,
+      "flakyFailures": 1,
+      "flakyRate": 0.033333,
+      "timeouts": 0,
+      "wastedSeconds": 638,
+      "lastFailureAt": "2026-11-12T10:15:41Z",
+      "lastFailureUrl": "https://github.com/denoland/deno/actions/runs/43197160407/job/131110950196"
+    },
+    {
+      "name": "test libs debug macos-aarch64",
+      "workflow": "ci",
+      "executions": 230,
+      "flakyFailures": 1,
+      "flakyRate": 0.004348,
+      "timeouts": 0,
+      "wastedSeconds": 585,
+      "lastFailureAt": "2026-12-03T12:02:20Z",
+      "lastFailureUrl": "https://github.com/denoland/deno/actions/runs/47098842431/job/144231273411"
+    },
+    {
+      "name": "test node_compat (3/3) debug windows-x86_64",
+      "workflow": "ci",
+      "executions": 233,
+      "flakyFailures": 1,
+      "flakyRate": 0.004292,
+      "timeouts": 0,
+      "wastedSeconds": 465,
+      "lastFailureAt": "2026-12-02T08:49:09Z",
+      "lastFailureUrl": "https://github.com/denoland/deno/actions/runs/46842585533/job/143330178218"
+    },
+    {
+      "name": "test node_compat (2/3) debug windows-x86_64",
+      "workflow": "ci",
+      "executions": 233,
+      "flakyFailures": 1,
+      "flakyRate": 0.004292,
+      "timeouts": 0,
+      "wastedSeconds": 404,
+      "lastFailureAt": "2026-12-02T08:48:07Z",
+      "lastFailureUrl": "https://github.com/denoland/deno/actions/runs/46842585533/job/143330178156"
+    },
+    {
+      "name": "test specs (1/2) debug macos-aarch64",
+      "workflow": "ci",
+      "executions": 230,
+      "flakyFailures": 1,
+      "flakyRate": 0.004348,
+      "timeouts": 0,
+      "wastedSeconds": 388,
+      "lastFailureAt": "2026-11-27T09:46:49Z",
+      "lastFailureUrl": "https://github.com/denoland/deno/actions/runs/45975057765/job/140426541772"
+    },
+    {
+      "name": "test integration (1/2) debug windows-x86_64",
+      "workflow": "ci",
+      "executions": 233,
+      "flakyFailures": 1,
+      "flakyRate": 0.004292,
+      "timeouts": 0,
+      "wastedSeconds": 374,
+      "lastFailureAt": "2026-12-07T12:15:01Z",
+      "lastFailureUrl": "https://github.com/denoland/deno/actions/runs/47194172702/job/146621680856"
+    },
+    {
+      "name": "test node_compat (1/3) debug macos-x86_64",
+      "workflow": "ci",
+      "executions": 233,
+      "flakyFailures": 1,
+      "flakyRate": 0.004292,
+      "timeouts": 0,
+      "wastedSeconds": 270,
+      "lastFailureAt": "2026-12-02T15:28:39Z",
+      "lastFailureUrl": "https://github.com/denoland/deno/actions/runs/46911988107/job/143577181822"
+    },
+    {
+      "name": "test specs (2/2) debug macos-x86_64",
+      "workflow": "ci",
+      "executions": 233,
+      "flakyFailures": 1,
+      "flakyRate": 0.004292,
+      "timeouts": 0,
+      "wastedSeconds": 202,
+      "lastFailureAt": "2026-12-02T15:27:18Z",
+      "lastFailureUrl": "https://github.com/denoland/deno/actions/runs/46911311480/job/143577037357"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [
+    {
+      "name": "ci status",
+      "workflow": "ci",
+      "executions": 248,
+      "flakyFailures": 10,
+      "flakyRate": 0.040323,
+      "timeouts": 0,
+      "wastedSeconds": 30,
+      "lastFailureAt": "2026-12-09T03:05:24Z",
+      "lastFailureUrl": "https://github.com/denoland/deno/actions/runs/48067171933/job/148011226226"
+    }
+  ],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 29,
+    "reruns": 14,
+    "wastedSeconds": 63061,
+    "medianWaitSeconds": 9198
+  }
+}

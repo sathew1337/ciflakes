@@ -1,0 +1,139 @@
+{
+  "repo": "matplotlib/matplotlib",
+  "since": "2026-11-09T18:22:05.854Z",
+  "until": "2026-12-09T18:22:05.854Z",
+  "runs": 7076,
+  "jobs": [
+    {
+      "name": "Python 3.14 on ubuntu-24.04",
+      "workflow": "Tests",
+      "executions": 471,
+      "flakyFailures": 4,
+      "flakyRate": 0.008493,
+      "timeouts": 0,
+      "wastedSeconds": 2513,
+      "lastFailureAt": "2026-12-01T13:02:18Z",
+      "lastFailureUrl": "https://github.com/matplotlib/matplotlib/actions/runs/46651157387/job/142655400085"
+    },
+    {
+      "name": "Python 3.14 on macos-26",
+      "workflow": "Tests",
+      "executions": 483,
+      "flakyFailures": 1,
+      "flakyRate": 0.00207,
+      "timeouts": 0,
+      "wastedSeconds": 1621,
+      "lastFailureAt": "2026-11-13T20:10:21Z",
+      "lastFailureUrl": "https://github.com/matplotlib/matplotlib/actions/runs/43488830424/job/132104516076"
+    },
+    {
+      "name": "Python 3.11 on ubuntu-22.04",
+      "workflow": "Tests",
+      "executions": 465,
+      "flakyFailures": 1,
+      "flakyRate": 0.002151,
+      "timeouts": 0,
+      "wastedSeconds": 989,
+      "lastFailureAt": "2026-11-30T10:42:15Z",
+      "lastFailureUrl": "https://github.com/matplotlib/matplotlib/actions/runs/46399894117/job/141783315228"
+    },
+    {
+      "name": "pixi-linux-install",
+      "workflow": "Pixi",
+      "executions": 12,
+      "flakyFailures": 1,
+      "flakyRate": 0.083333,
+      "timeouts": 1,
+      "wastedSeconds": 912,
+      "lastFailureAt": "2026-11-26T20:10:57Z",
+      "lastFailureUrl": "https://github.com/matplotlib/matplotlib/actions/runs/45886099931/job/140140914629"
+    },
+    {
+      "name": "Upload nightly wheels to Anaconda Cloud",
+      "workflow": "Upload nightly wheels to Anaconda Cloud",
+      "executions": 31,
+      "flakyFailures": 1,
+      "flakyRate": 0.032258,
+      "timeouts": 0,
+      "wastedSeconds": 376,
+      "lastFailureAt": "2026-12-08T01:33:33Z",
+      "lastFailureUrl": "https://github.com/matplotlib/matplotlib/actions/runs/47962678581/job/147128762107"
+    },
+    {
+      "name": "conda-forge: Python 3.12 on windows-2022 (0.91)",
+      "workflow": "Windows tests",
+      "executions": 310,
+      "flakyFailures": 2,
+      "flakyRate": 0.006452,
+      "timeouts": 0,
+      "wastedSeconds": 374,
+      "lastFailureAt": "2026-11-17T11:46:58Z",
+      "lastFailureUrl": "https://github.com/matplotlib/matplotlib/actions/runs/44076551673/job/134016162575"
+    },
+    {
+      "name": "pr-triage",
+      "workflow": "Update PR Triage Board",
+      "executions": 60,
+      "flakyFailures": 4,
+      "flakyRate": 0.066667,
+      "timeouts": 0,
+      "wastedSeconds": 237,
+      "lastFailureAt": "2026-12-03T12:10:06Z",
+      "lastFailureUrl": "https://github.com/matplotlib/matplotlib/actions/runs/47102646423/job/144240099351"
+    },
+    {
+      "name": "conda-forge: Python 3.12 on windows-2022 (0.92.0)",
+      "workflow": "Windows tests",
+      "executions": 310,
+      "flakyFailures": 1,
+      "flakyRate": 0.003226,
+      "timeouts": 0,
+      "wastedSeconds": 137,
+      "lastFailureAt": "2026-11-17T11:46:05Z",
+      "lastFailureUrl": "https://github.com/matplotlib/matplotlib/actions/runs/44076551673/job/134016162173"
+    },
+    {
+      "name": "conda-forge: Python 3.12 on windows-2022 (0.92.3)",
+      "workflow": "Windows tests",
+      "executions": 310,
+      "flakyFailures": 1,
+      "flakyRate": 0.003226,
+      "timeouts": 0,
+      "wastedSeconds": 109,
+      "lastFailureAt": "2026-11-17T11:45:38Z",
+      "lastFailureUrl": "https://github.com/matplotlib/matplotlib/actions/runs/44076551673/job/134016162744"
+    },
+    {
+      "name": "conda-forge: Python 3.12 on windows-2022 (0.92.2)",
+      "workflow": "Windows tests",
+      "executions": 310,
+      "flakyFailures": 1,
+      "flakyRate": 0.003226,
+      "timeouts": 0,
+      "wastedSeconds": 107,
+      "lastFailureAt": "2026-11-17T11:45:36Z",
+      "lastFailureUrl": "https://github.com/matplotlib/matplotlib/actions/runs/44076551673/job/134016162786"
+    },
+    {
+      "name": "Build Homebrew cache (macos-15)",
+      "workflow": "Tests",
+      "executions": 477,
+      "flakyFailures": 1,
+      "flakyRate": 0.002096,
+      "timeouts": 0,
+      "wastedSeconds": 6,
+      "lastFailureAt": "2026-11-19T17:54:07Z",
+      "lastFailureUrl": "https://github.com/matplotlib/matplotlib/actions/runs/44582066404/job/135765056699"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 18,
+    "reruns": 15,
+    "wastedSeconds": 7381,
+    "medianWaitSeconds": 33916
+  }
+}

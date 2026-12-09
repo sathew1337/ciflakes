@@ -1,0 +1,95 @@
+{
+  "repo": "laravel/framework",
+  "since": "2026-11-09T20:21:11.168Z",
+  "until": "2026-12-09T20:21:11.168Z",
+  "runs": 6489,
+  "jobs": [
+    {
+      "name": "PHP 8.2 - PHPUnit 11.5.3 - prefer-stable",
+      "workflow": "tests",
+      "executions": 921,
+      "flakyFailures": 1,
+      "flakyRate": 0.001086,
+      "timeouts": 0,
+      "wastedSeconds": 311,
+      "lastFailureAt": "2026-11-12T12:39:52Z",
+      "lastFailureUrl": "https://github.com/laravel/framework/actions/runs/43219165302/job/131185973948"
+    },
+    {
+      "name": "Redis Cluster (phpredis) Driver",
+      "workflow": "Redis and Redis Cluster",
+      "executions": 864,
+      "flakyFailures": 5,
+      "flakyRate": 0.005787,
+      "timeouts": 0,
+      "wastedSeconds": 237,
+      "lastFailureAt": "2026-11-30T04:36:34Z",
+      "lastFailureUrl": "https://github.com/laravel/framework/actions/runs/46354242292/job/141634503532"
+    },
+    {
+      "name": "PHP 8.4 - PHPUnit 12.5.0 - prefer-lowest - Windows",
+      "workflow": "tests",
+      "executions": 922,
+      "flakyFailures": 1,
+      "flakyRate": 0.001085,
+      "timeouts": 0,
+      "wastedSeconds": 200,
+      "lastFailureAt": "2026-11-23T02:25:26Z",
+      "lastFailureUrl": "https://github.com/laravel/framework/actions/runs/45099791883/job/137447741297"
+    },
+    {
+      "name": "PHP 8.3 - PHPUnit 11.5.3 - prefer-lowest - Windows",
+      "workflow": "tests",
+      "executions": 922,
+      "flakyFailures": 1,
+      "flakyRate": 0.001085,
+      "timeouts": 0,
+      "wastedSeconds": 190,
+      "lastFailureAt": "2026-11-27T05:54:02Z",
+      "lastFailureUrl": "https://github.com/laravel/framework/actions/runs/45948209165/job/140337695719"
+    },
+    {
+      "name": "PHP 8.3 - PHPUnit 12.0.0 - prefer-stable - Windows",
+      "workflow": "tests",
+      "executions": 921,
+      "flakyFailures": 1,
+      "flakyRate": 0.001086,
+      "timeouts": 0,
+      "wastedSeconds": 188,
+      "lastFailureAt": "2026-11-12T12:37:49Z",
+      "lastFailureUrl": "https://github.com/laravel/framework/actions/runs/43219165302/job/131185973814"
+    },
+    {
+      "name": "PHP 8.4 - PHPUnit 11.5.3 - prefer-lowest - Windows",
+      "workflow": "tests",
+      "executions": 921,
+      "flakyFailures": 1,
+      "flakyRate": 0.001086,
+      "timeouts": 0,
+      "wastedSeconds": 180,
+      "lastFailureAt": "2026-11-23T12:48:56Z",
+      "lastFailureUrl": "https://github.com/laravel/framework/actions/runs/45177377346/job/137702015164"
+    },
+    {
+      "name": "Redis Cluster (predis) Driver",
+      "workflow": "Redis and Redis Cluster",
+      "executions": 864,
+      "flakyFailures": 2,
+      "flakyRate": 0.002315,
+      "timeouts": 0,
+      "wastedSeconds": 61,
+      "lastFailureAt": "2026-11-16T10:57:56Z",
+      "lastFailureUrl": "https://github.com/laravel/framework/actions/runs/43853407703/job/133251469991"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 12,
+    "reruns": 10,
+    "wastedSeconds": 1367,
+    "medianWaitSeconds": 259
+  }
+}

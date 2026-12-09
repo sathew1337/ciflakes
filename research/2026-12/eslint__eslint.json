@@ -1,0 +1,29 @@
+{
+  "repo": "eslint/eslint",
+  "since": "2026-11-09T17:10:55.233Z",
+  "until": "2026-12-09T17:10:55.233Z",
+  "runs": 1590,
+  "jobs": [
+    {
+      "name": "Types (@html-eslint/eslint-plugin)",
+      "workflow": "Types Integration CI",
+      "executions": 291,
+      "flakyFailures": 1,
+      "flakyRate": 0.003436,
+      "timeouts": 0,
+      "wastedSeconds": 235,
+      "lastFailureAt": "2026-12-02T18:55:20Z",
+      "lastFailureUrl": "https://github.com/eslint/eslint/actions/runs/45648254441/job/143689032682"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 1,
+    "reruns": 1,
+    "wastedSeconds": 235,
+    "medianWaitSeconds": 76167
+  }
+}

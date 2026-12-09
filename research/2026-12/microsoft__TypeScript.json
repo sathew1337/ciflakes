@@ -1,0 +1,95 @@
+{
+  "repo": "microsoft/TypeScript",
+  "since": "2026-11-09T17:06:12.819Z",
+  "until": "2026-12-09T17:06:12.819Z",
+  "runs": 3194,
+  "jobs": [
+    {
+      "name": "format",
+      "workflow": "CI",
+      "executions": 1363,
+      "flakyFailures": 2,
+      "flakyRate": 0.001467,
+      "timeouts": 2,
+      "wastedSeconds": 2136,
+      "lastFailureAt": "2026-11-21T05:45:56Z",
+      "lastFailureUrl": "https://github.com/microsoft/TypeScript/actions/runs/44871016696/job/136745336730"
+    },
+    {
+      "name": "package-feed-proxy",
+      "workflow": "CI",
+      "executions": 1362,
+      "flakyFailures": 2,
+      "flakyRate": 0.001468,
+      "timeouts": 1,
+      "wastedSeconds": 1293,
+      "lastFailureAt": "2026-11-20T20:34:30Z",
+      "lastFailureUrl": "https://github.com/microsoft/TypeScript/actions/runs/44810351768/job/136551804522"
+    },
+    {
+      "name": "test (race mode)",
+      "workflow": "CI",
+      "executions": 1363,
+      "flakyFailures": 1,
+      "flakyRate": 0.000734,
+      "timeouts": 0,
+      "wastedSeconds": 1030,
+      "lastFailureAt": "2026-11-17T18:48:57Z",
+      "lastFailureUrl": "https://github.com/microsoft/TypeScript/actions/runs/44148771341/job/134270999899"
+    },
+    {
+      "name": "go-test",
+      "workflow": "CI",
+      "executions": 1361,
+      "flakyFailures": 1,
+      "flakyRate": 0.000735,
+      "timeouts": 0,
+      "wastedSeconds": 878,
+      "lastFailureAt": "2026-11-20T17:22:48Z",
+      "lastFailureUrl": "https://github.com/microsoft/TypeScript/actions/runs/44780318953/job/136440949767"
+    },
+    {
+      "name": "tidy",
+      "workflow": "CI",
+      "executions": 1362,
+      "flakyFailures": 1,
+      "flakyRate": 0.000734,
+      "timeouts": 0,
+      "wastedSeconds": 831,
+      "lastFailureAt": "2026-11-30T19:50:34Z",
+      "lastFailureUrl": "https://github.com/microsoft/TypeScript/actions/runs/46159587958/job/142124757010"
+    },
+    {
+      "name": "required",
+      "workflow": "CI",
+      "executions": 1371,
+      "flakyFailures": 9,
+      "flakyRate": 0.006565,
+      "timeouts": 0,
+      "wastedSeconds": 39,
+      "lastFailureAt": "2026-11-30T20:06:45Z",
+      "lastFailureUrl": "https://github.com/microsoft/TypeScript/actions/runs/46159587958/job/142144011601"
+    },
+    {
+      "name": "codegen",
+      "workflow": "CI",
+      "executions": 1361,
+      "flakyFailures": 1,
+      "flakyRate": 0.000735,
+      "timeouts": 0,
+      "wastedSeconds": 33,
+      "lastFailureAt": "2026-11-24T00:41:37Z",
+      "lastFailureUrl": "https://github.com/microsoft/TypeScript/actions/runs/45299141445/job/138126971734"
+    }
+  ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
+  "previous": null,
+  "totals": {
+    "flakyFailures": 17,
+    "reruns": 9,
+    "wastedSeconds": 6240,
+    "medianWaitSeconds": 3006
+  }
+}
