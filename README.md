@@ -7,7 +7,7 @@ Find the GitHub Actions jobs that fail, get re-run, and pass on the same commit,
 
 ciflakes reads the run history your repository already has. You don't need to add config, create an account or change your workflows.
 
-> **Not released yet.** This project has not published anything to npm, so don't run `npx ciflakes` until version 0.1.0 is released from this repository. Until then, run it from a clone, as shown in [Install](#install).
+> **Not released yet.** The `ciflakes` package on npm is still an early 0.0.1 placeholder. Until version 0.1.0 is out, run it from a clone, as shown in [Install](#install).
 
 ![ciflakes running on vitejs/vite](docs/demo.gif)
 
@@ -77,7 +77,7 @@ node dist/cli.js vitejs/vite
 
 Everywhere below, `npx ciflakes` stands for `node dist/cli.js` run in the cloned `ciflakes` folder. `npm install` may warn that install scripts of `esbuild` and `fsevents` are not allowed; the build works anyway.
 
-Once 0.1.0 is released from this repository, you can run it without installing:
+Once 0.1.0 is on npm, you can run it without installing:
 
 ```sh
 npx ciflakes owner/repo
