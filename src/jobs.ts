@@ -1,4 +1,5 @@
 import { RUN_STATE_HEADER } from "./cache.js";
+import { CROSS_RUN_EVENTS } from "./detect.js";
 import type { Client } from "./github.js";
 import { createLimiter } from "./limit.js";
 import type { Repo } from "./repo.js";
@@ -29,7 +30,8 @@ const BAD = new Set(["failure", "timed_out", "cancelled"]);
 
 /**
  * Runs worth asking for jobs: every re-run run, and every run in a group of
- * one workflow, event and commit that has both a success and a bad result.
+ * one workflow, event and commit that has both a success and a bad result,
+ * for the events where rule B applies.
  * Everything else cannot contain a flaky job, so its jobs are never fetched.
  */
 export function selectRuns(runs: WorkflowRun[]): WorkflowRun[] {
@@ -43,7 +45,8 @@ export function selectRuns(runs: WorkflowRun[]): WorkflowRun[] {
   const picked = new Set<WorkflowRun>();
   for (const r of runs) if (r.runAttempt > 1) picked.add(r);
   for (const g of groups.values()) {
-    if (g.length < 2) continue;
+    // Mixed results across runs matter only where rule B applies.
+    if (g.length < 2 || !CROSS_RUN_EVENTS.has(g[0]!.event)) continue;
     const results = g.map((r) => r.conclusion);
     if (results.includes("success") && results.some((c) => c !== null && BAD.has(c))) {
       for (const r of g) picked.add(r);

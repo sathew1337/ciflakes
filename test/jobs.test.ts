@@ -56,6 +56,13 @@ describe("selectRuns", () => {
     ).toEqual([]);
   });
 
+  it("does not fetch jobs for mixed pull_request groups, where rule B doesn't apply", () => {
+    expect(selectRuns([run({ event: "pull_request", conclusion: "failure" }), run({ event: "pull_request" })])).toEqual([]);
+    const a = run({ event: "schedule", conclusion: "failure" });
+    const b = run({ event: "schedule" });
+    expect(selectRuns([a, b])).toEqual([a, b]);
+  });
+
   it("skips groups that only passed, only failed, or were skipped", () => {
     expect(
       selectRuns([

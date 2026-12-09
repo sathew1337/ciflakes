@@ -4,7 +4,7 @@ import { cacheDir, createCachedFetch, stripHints, type CacheStats } from "./cach
 import { describeError } from "./errors.js";
 import { createClient, getRateLimit } from "./github.js";
 import { formatRepo, parseRepo } from "./repo.js";
-import { cancelledBeforePass, findSameRunFlakes, findTimeouts } from "./detect.js";
+import { cancelledBeforePass, findFlakes, findTimeouts } from "./detect.js";
 import { fetchJobs, selectRuns } from "./jobs.js";
 import { fetchRuns } from "./runs.js";
 import { resolveToken, type ResolvedToken } from "./token.js";
@@ -171,9 +171,9 @@ async function debugRuns(
         : undefined,
     });
     if (io.isTTY) io.stderr("\r\x1b[K");
-    const allJobs = [...jobs.jobs.values()].flat();
-    const timeouts = await findTimeouts(client, repo, cancelledBeforePass(allJobs));
-    const flakes = selected.flatMap((r) => findSameRunFlakes(r, jobs.jobs.get(r.id) ?? [], timeouts.timedOut));
+    const timeouts = await findTimeouts(client, repo, cancelledBeforePass(selected, jobs.jobs));
+    const flakes = findFlakes(selected, jobs.jobs, timeouts.timedOut);
+    const crossRun = flakes.filter((f) => f.rule === "cross-run").length;
     const byJob = new Map<string, number>();
     for (const f of flakes) {
       const key = `${f.run.name} / ${f.jobName}`;
@@ -191,7 +191,8 @@ async function debugRuns(
         `jobs: ${jobCount}\n` +
         `requests: ${result.requests} for runs, ${jobs.requests} for jobs (${share}% of the run count), ` +
         `${timeouts.requests} for annotations\n` +
-        `re-run flakes: ${flakes.length} in ${new Set(flakes.map((f) => f.run.id)).size} runs, ` +
+        `flakes: ${flakes.length} in ${new Set(flakes.map((f) => f.run.id)).size} runs ` +
+        `(${flakes.length - crossRun} re-run in the same run, ${crossRun} in a later run), ` +
         `${flakes.reduce((n, f) => n + f.timeouts, 0)} of them timeouts\n` +
         top.map(([name, n]) => `  ${n}  ${name}\n`).join(""),
     );
