@@ -5,14 +5,13 @@ import { sampleRuns, totalExecutions } from "./executions.js";
 import pkg from "../package.json" with { type: "json" };
 import { cacheDir, createCachedFetch, stripHints, type CacheStats } from "./cache.js";
 import { describeError } from "./errors.js";
-import { createClient, getRateLimit } from "./github.js";
-import { formatRepo, parseRepo } from "./repo.js";
-import { cancelledBeforePass, findFlakes, findTimeouts } from "./detect.js";
-import { fetchJobs, selectRuns } from "./jobs.js";
-import { computeMetrics, type JobMetrics } from "./metrics.js";
-import { filterRuns, listWorkflows, matchesWorkflow, type RunFilter } from "./filter.js";
+import { analyzeRepo, UsageError, type AnalyzeOptions } from "./analyze.js";
+import { createClient, getRateLimit, type Client } from "./github.js";
+import { formatRepo, parseRepo, type Repo } from "./repo.js";
+import { fetchJobs } from "./jobs.js";
+import type { JobMetrics } from "./metrics.js";
+import type { RunFilter } from "./filter.js";
 import { formatCount, formatRate, renderJson, renderMarkdown, renderReport, type PreviousPeriod } from "./report.js";
-import { fetchRuns } from "./runs.js";
 import { resolveToken, type ResolvedToken } from "./token.js";
 
 export interface Io {
@@ -260,60 +259,19 @@ function cacheReport(requests: number, stats: CacheStats | undefined, dir: strin
   );
 }
 
-type RepoRef = { owner: string; repo: string };
 
-/** Fetches runs, jobs and annotations for the period and works out the flakes and metrics. */
-interface AnalyzeOptions {
-  filter?: RunFilter;
-  /** End of the period; now by default. */
-  until?: Date;
-  /** Fail when --workflow matches no run. Off for the previous period, where a new workflow had no runs yet. */
-  checkWorkflow?: boolean;
-}
-
-async function analyze(
-  client: ReturnType<typeof clientFor>["client"],
-  repo: RepoRef,
-  days: number,
-  io: Io,
-  { filter = {}, until = io.now?.() ?? new Date(), checkWorkflow = true }: AnalyzeOptions = {},
-) {
-  const since = new Date(until.getTime() - days * 86_400_000);
-  const result = await fetchRuns(client, repo, {
-    since,
-    until,
-    onProgress: io.isTTY
-      ? (p) => io.stderr(`\r\x1b[KFetching runs: ${p.windowsDone}/${p.windowsTotal} periods, ${p.runs} runs`)
-      : undefined,
+/** Runs the analysis with progress drawn on stderr when it is a terminal. */
+function analyze(client: Client, repo: Repo, days: number, io: Io, opts: Omit<AnalyzeOptions, "until" | "progress"> & { until?: Date } = {}) {
+  return analyzeRepo(client, repo, days, {
+    ...opts,
+    until: opts.until ?? io.now?.() ?? new Date(),
+    progress: io.isTTY ? (text) => io.stderr(`\r\x1b[K${text}`) : undefined,
   });
-  const runs = filterRuns(result.runs, filter);
-  if (io.isTTY) io.stderr("\r\x1b[K");
-  const workflows = filter.workflows ?? [];
-  if (checkWorkflow && workflows.length > 0 && result.runs.length > 0 && !result.runs.some((r) => workflows.some((w) => matchesWorkflow(r, w)))) {
-    throw new UsageError(
-      `No runs of ${workflows.join(", ")} in this period. Workflows with runs: ${listWorkflows(result.runs)}.`,
-    );
-  }
-  const selected = selectRuns(runs);
-  const jobs = await fetchJobs(client, repo, selected, {
-    onProgress: io.isTTY
-      ? (done, total) => io.stderr(`\r\x1b[KFetching jobs: ${done}/${total} runs`)
-      : undefined,
-  });
-  if (io.isTTY) io.stderr("\r\x1b[KChecking timeouts");
-  const timeouts = await findTimeouts(client, repo, cancelledBeforePass(selected, jobs.jobs));
-  if (io.isTTY) io.stderr("\r\x1b[K");
-  const flakes = findFlakes(selected, jobs.jobs, timeouts.timedOut);
-  const metrics = computeMetrics(runs, jobs.jobs, flakes);
-  return { since, until, result, runs, selected, jobs, timeouts, flakes, metrics };
 }
 
 function truncatedWarning(io: Io) {
   io.stderr("Some minutes had more than 1,000 runs, so the list is incomplete.\n");
 }
-
-/** A mistake in the arguments that only shows once the runs are known. */
-class UsageError extends Error {}
 
 interface ReportOptions {
   days: number;
@@ -332,7 +290,7 @@ interface ReportOptions {
  * if anything is missing there, so a partial period never shows as a trend.
  */
 async function previousPeriod(
-  repo: RepoRef,
+  repo: Repo,
   o: ReportOptions,
   until: Date,
   token: ResolvedToken,
@@ -365,7 +323,7 @@ async function previousPeriod(
   }
 }
 
-async function report(repo: RepoRef, o: ReportOptions, token: ResolvedToken, opts: RunOptions, io: Io): Promise<number> {
+async function report(repo: Repo, o: ReportOptions, token: ResolvedToken, opts: RunOptions, io: Io): Promise<number> {
   const { client, stats, dir } = clientFor(token, opts, io);
   try {
     const a = await analyze(client, repo, o.days, io, { filter: o.filter });
@@ -423,7 +381,7 @@ async function report(repo: RepoRef, o: ReportOptions, token: ResolvedToken, opt
   }
 }
 
-async function debugRuns(repo: RepoRef, days: number, token: ResolvedToken, opts: RunOptions, io: Io): Promise<number> {
+async function debugRuns(repo: Repo, days: number, token: ResolvedToken, opts: RunOptions, io: Io): Promise<number> {
   const { client, stats, dir } = clientFor(token, opts, io);
   try {
     const { since, until, result, selected, jobs, timeouts, flakes, metrics } = await analyze(client, repo, days, io);

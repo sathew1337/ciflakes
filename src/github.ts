@@ -18,6 +18,8 @@ export interface ClientOptions {
   warn: (message: string) => void;
   /** Base delay between retries of failed requests. Waits are 1x, then 4x. Tests set 0. */
   retryDelayMs?: number;
+  /** GitHub's client waits a second between writes. Tests turn this off. */
+  spaceWrites?: boolean;
 }
 
 /**
@@ -53,13 +55,18 @@ export function checkedFetch(base: typeof globalThis.fetch): typeof globalThis.f
   };
 }
 
+const quiet = { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} };
+
 export function createClient(opts: ClientOptions): Client {
   return new ClientClass({
     auth: opts.token,
     userAgent: `ciflakes/${pkg.version}`,
-    request: { fetch: checkedFetch(opts.fetch ?? globalThis.fetch) },
-    log: { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} },
+    // The request layer has its own logger and falls back to console, which
+    // would print deprecation notices for endpoints into the report.
+    request: { fetch: checkedFetch(opts.fetch ?? globalThis.fetch), log: quiet },
+    log: quiet,
     throttle: {
+      enabled: opts.spaceWrites ?? true,
       onRateLimit: (retryAfter, _options, _octokit, retryCount) => {
         if (retryCount > 0 || retryAfter > MAX_WAIT_SECONDS) return false;
         opts.warn(`GitHub rate limit reached, waiting ${retryAfter}s.`);

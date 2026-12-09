@@ -29,5 +29,8 @@ jobs:
       - run: npm test
       - run: npm run build
 
+      - name: Action bundle is up to date
+        run: git diff --exit-code -- action/ || { echo "::error::action/index.js is out of date. Run npm run build and commit it."; exit 1; }
+
       - name: Smoke test
         run: test "$(node dist/cli.js --version)" = "$(node -p 'require("./package.json").version')"

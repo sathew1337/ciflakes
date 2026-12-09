@@ -1,0 +1,40 @@
+name: ciflakes
+description: Find the jobs that fail, get re-run and pass on the same commit, and keep a report issue up to date.
+author: sathew1337
+branding:
+  icon: refresh-cw
+  color: orange
+
+inputs:
+  mode:
+    description: "report: open or update an issue with the flaky jobs. annotate: not available yet."
+    default: report
+  days:
+    description: Length of the period to analyse, in days.
+    default: "30"
+  workflow:
+    description: Limit to one workflow, by file name (ci.yml), path or name. All workflows when empty.
+    default: ""
+  min-reruns:
+    description: Hide jobs re-run fewer times than this.
+    default: "1"
+  label:
+    description: Label of the report issue. The issue is found by this label.
+    default: ciflakes
+  token:
+    description: Token for API calls. Needs actions read and issues write.
+    default: ${{ github.token }}
+
+outputs:
+  issue-number:
+    description: Number of the report issue.
+  issue-url:
+    description: Link to the report issue.
+  flaky-failures:
+    description: Number of flaky failures in the period.
+  wasted-seconds:
+    description: Runner time spent on flaky failures, in seconds.
+
+runs:
+  using: node24
+  main: action/index.js

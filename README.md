@@ -9,7 +9,7 @@ Find the GitHub Actions jobs that fail, get re-run, and pass on the same commit,
 
 ciflakes reads the run history your repository already has. You don't need to add config, create an account or change your workflows.
 
-> **Status:** early development, not on npm yet. The report, `--json`, `--markdown`, `--trend`, `--badge` and the filters work from a clone (`npm install && npm run build && node dist/cli.js owner/repo`). Reading the repository from `git remote` and the GitHub Action are planned for 0.1.0.
+> **Status:** early development, not on npm yet. The report, `--json`, `--markdown`, `--trend`, `--badge` and the filters work from a clone (`npm install && npm run build && node dist/cli.js owner/repo`). The Action's `report` mode works from the `main` branch. Reading the repository from `git remote`, the `annotate` mode and a `v1` tag are planned for 0.1.0.
 
 ```sh
 npx ciflakes owner/repo
@@ -216,7 +216,9 @@ The same package runs as an Action in two modes.
 
 ### `report`: a weekly issue
 
-Creates an issue labelled `ciflakes` with the report. Later runs update the same issue instead of opening a new one.
+Creates an issue labelled `ciflakes` with the report, and writes the same report to the job summary. Later runs edit that issue instead of opening a new one. ciflakes finds it by the label and a hidden marker in the body, so it never edits an issue someone else wrote. Close the issue and the next run opens a fresh one.
+
+See it in [ciflakes-sandbox](https://github.com/sathew1337/ciflakes-sandbox/issues?q=label%3Aciflakes).
 
 ```yaml
 # .github/workflows/ciflakes-report.yml
@@ -241,6 +243,8 @@ jobs:
 ```
 
 ### `annotate`: a note on pull requests
+
+> Not available yet. The Action refuses `mode: annotate` until it is.
 
 When a workflow fails on a pull request and the failed job has been flaky in the last 30 days, ciflakes leaves one comment on the pull request:
 
@@ -282,6 +286,15 @@ ciflakes never checks out or runs code from the pull request. It only reads run 
 | `min-reruns` | `1` | Hide jobs re-run fewer times than this |
 | `label` | `ciflakes` | Label of the report issue (`report` mode) |
 | `token` | `${{ github.token }}` | Token used for API calls |
+
+### Action outputs
+
+| Output | Description |
+|---|---|
+| `issue-number` | Number of the report issue |
+| `issue-url` | Link to the report issue |
+| `flaky-failures` | Flaky failures in the period |
+| `wasted-seconds` | Runner time they cost, in seconds |
 
 The default `GITHUB_TOKEN` allows 1,000 API requests per hour per repository. That is enough for a weekly report on most repositories. For very busy repositories, use `days: 7` or pass a token with a higher limit.
 
