@@ -104,6 +104,13 @@ describe("createCachedFetch", () => {
     expect(second.stats).toEqual({ fresh: 0, revalidated: 1, downloaded: 0 });
   });
 
+  it("gives cached responses their URL, which Octokit's paginate reads", async () => {
+    const server = etagServer({ body: { total_count: 0, workflow_runs: [] }, etag: '"v1"' });
+    const dir = tempCacheDir();
+    expect((await createCachedFetch({ dir, fetch: server.fetch, now }).fetch(TODAY)).url).toBe(TODAY);
+    expect((await createCachedFetch({ dir, fetch: server.fetch, now }).fetch(TODAY)).url).toBe(TODAY);
+  });
+
   it("downloads and stores the new body when the ETag changes", async () => {
     const state = { body: { total_count: 1, workflow_runs: [run(1, "2026-12-09T10:00:00Z")] }, etag: '"v1"' };
     const server = etagServer(state);
