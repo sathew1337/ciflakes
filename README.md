@@ -1,5 +1,6 @@
 # ciflakes
 
+[![npm](https://img.shields.io/npm/v/ciflakes)](https://www.npmjs.com/package/ciflakes)
 [![CI](https://github.com/sathew1337/ciflakes/actions/workflows/ci.yml/badge.svg)](https://github.com/sathew1337/ciflakes/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -7,9 +8,11 @@ Find the GitHub Actions jobs that fail, get re-run, and pass on the same commit,
 
 ciflakes reads the run history your repository already has. You don't need to add config, create an account or change your workflows.
 
-> **Not released yet.** The `ciflakes` package on npm is still an early 0.0.1 placeholder. Until version 0.1.0 is out, run it from a clone, as shown in [Install](#install).
+```sh
+npx ciflakes owner/repo
+```
 
-![ciflakes running on vitejs/vite](docs/demo.gif)
+![ciflakes running on vitejs/vite](https://raw.githubusercontent.com/sathew1337/ciflakes/main/docs/demo.gif)
 
 This is the real report for [vitejs/vite](https://github.com/vitejs/vite) on 9 December 2026:
 
@@ -63,21 +66,9 @@ ciflakes answers that from data you already have:
 
 ## Install
 
-You need Node.js 22 or newer and git.
+You need Node.js 22 or newer.
 
-Until 0.1.0 is on npm, build it from a clone:
-
-```sh
-git clone https://github.com/sathew1337/ciflakes
-cd ciflakes
-npm install
-npm run build
-node dist/cli.js vitejs/vite
-```
-
-Everywhere below, `npx ciflakes` stands for `node dist/cli.js` run in the cloned `ciflakes` folder. `npm install` may warn that install scripts of `esbuild` and `fsevents` are not allowed; the build works anyway.
-
-Once 0.1.0 is on npm, you can run it without installing:
+Run it without installing:
 
 ```sh
 npx ciflakes owner/repo
@@ -240,8 +231,6 @@ npx ciflakes my-org/my-repo --min-reruns 3
 ## GitHub Action
 
 The same package runs as an Action in two modes.
-
-> The `v1` tag comes with 0.1.0. Until then, use `sathew1337/ciflakes@main` in the examples below.
 
 ### `report`: a weekly issue
 
