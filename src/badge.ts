@@ -25,6 +25,19 @@ export function textWidth(text: string): number {
   return Math.round(((units * 11) / 2048) * 10) / 10;
 }
 
+/**
+ * The rate as the badge shows it. One decimal, like the report, unless the
+ * rounding would cross a colour threshold: 0.95% would read "1.0%" on a
+ * green badge, so it gets two decimals, rounded down.
+ */
+export function badgeValue(rate: number | null): string {
+  if (rate === null) return "no data";
+  const value = formatRate(rate);
+  const shown = Number.parseFloat(value.replace("<", "")) / 100;
+  if (Number.isNaN(shown) || badgeColor(shown) === badgeColor(rate)) return value;
+  return `${(Math.floor(rate * 10_000) / 100).toFixed(2)}%`;
+}
+
 const escapeXml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -40,7 +53,7 @@ export interface BadgeInput {
  * dark themes.
  */
 export function renderBadge({ rate, label = "flaky CI" }: BadgeInput): string {
-  const value = rate === null ? "no data" : formatRate(rate);
+  const value = badgeValue(rate);
   const pad = 6;
   const lw = Math.round(textWidth(label) + 2 * pad);
   const vw = Math.round(textWidth(value) + 2 * pad);

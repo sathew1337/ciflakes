@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { badgeColor, renderBadge, textWidth } from "../src/badge.js";
+import { badgeColor, badgeValue, renderBadge, textWidth } from "../src/badge.js";
 import { sampleRuns, totalExecutions } from "../src/executions.js";
 import type { Job } from "../src/jobs.js";
 import type { WorkflowRun } from "../src/runs.js";
@@ -53,6 +53,21 @@ describe("badgeColor", () => {
     [null, "#9f9f9f"],
   ])("%s gives %s", (rate, color) => {
     expect(badgeColor(rate)).toBe(color);
+  });
+});
+
+describe("badgeValue", () => {
+  it.each([
+    [0.004, "0.4%"],
+    [0.00953, "0.95%"],
+    [0.0101, "1.0%"],
+    [0.0503, "5.03%"],
+    [0.04996, "5.0%"],
+    [0.0002, "<0.1%"],
+    [0, "0%"],
+    [null, "no data"],
+  ])("%s shows as %s", (rate, value) => {
+    expect(badgeValue(rate)).toBe(value);
   });
 });
 

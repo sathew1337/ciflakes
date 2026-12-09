@@ -1,35 +1,39 @@
 # ciflakes
 
-[![npm](https://img.shields.io/npm/v/ciflakes)](https://www.npmjs.com/package/ciflakes)
 [![CI](https://github.com/sathew1337/ciflakes/actions/workflows/ci.yml/badge.svg)](https://github.com/sathew1337/ciflakes/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![flaky CI](https://raw.githubusercontent.com/sathew1337/ciflakes/badges/flaky.svg)](https://github.com/sathew1337/ciflakes/issues?q=label%3Aciflakes)
 
 Find the GitHub Actions jobs that fail, get re-run, and pass on the same commit, and see how much CI time they cost.
 
 ciflakes reads the run history your repository already has. You don't need to add config, create an account or change your workflows.
 
-> **Status:** early development, not on npm yet. The report, `--json`, `--markdown`, `--trend`, `--badge` and the filters work from a clone (`npm install && npm run build && node dist/cli.js owner/repo`). The Action's `report` and `annotate` modes work from the `main` branch. Reading the repository from `git remote` and a `v1` tag are planned for 0.1.0.
+> **Not released yet.** This project has not published anything to npm, so don't run `npx ciflakes` until version 0.1.0 is released from this repository. Until then, run it from a clone, as shown in [Install](#install).
 
-```sh
-npx ciflakes owner/repo
+![ciflakes running on vitejs/vite](docs/demo.gif)
+
+This is the real report for [vitejs/vite](https://github.com/vitejs/vite) on 9 December 2026:
+
+```
+vitejs/vite · last 30 days · 5,328 runs
+
+101 flaky failures in 8 jobs wasted 3h 48m of runner time and took 86 retries.
+Median wait before a retry: 6m 56s.
+
+WASTED  FAILED   RUNS   RATE  JOB
+2h 35m      62  1,011   6.1%  CI / Build&Test: node-26, windows-latest
+   25m       8    948   0.8%  CI / Build&Test: node-26, macos-latest
+   19m       9    949   0.9%  CI / Build&Test: node-20, ubuntu-latest
+   12m       9    948   0.9%  CI / Build&Test: node-22, ubuntu-latest
+ 8m 7s       6    946   0.6%  CI / Build&Test: node-26, ubuntu-latest
+ 7m 6s       4    943   0.4%  CI / Build&Test: node-24, ubuntu-latest
+   28s       2    319   0.6%  ecosystem-ci trigger / trigger
+   20s       1      9  11.1%  Prepare Release / Prepare release PR
+
+Left out 1 pull request check of the title or labels, which pass on a re-run
+once the pull request is fixed: Semantic Pull Request / Semantic Pull Request.
 ```
 
-<!-- TODO before release: record with `vhs docs/demo.tape`. Scene: type `npx ciflakes acme/webapp`, progress bar, table appears with the worst job in red, summary line highlighted, then `--badge flaky.svg`. About 10 seconds, under 2 MB. -->
-![ciflakes demo](docs/demo.gif)
-
-<!-- TODO before release: replace this block with real output from a public repository and name the repository and the date. -->
-```
-ciflakes · acme/webapp · last 30 days · 2,140 workflow runs
-
-Flaky jobs (failed, then passed on the same commit)
-  job                              flaky    reruns    wasted
-  e2e (chromium, shard 2/4)        11.4%       38    14h 22m
-  integration / postgres            6.1%       19     5h 48m
-  unit (node 22)                    1.2%        4       31m
-
-Total   61 reruns · 20h 41m of runner time · median 23 min until someone clicked "Re-run"
-```
+One Windows job, `node-26, windows-latest`, accounts for 62 of the 101 flaky failures and 2h 35m of the 3h 48m. That is the job to look at first.
 
 ## Contents
 
@@ -59,9 +63,21 @@ ciflakes answers that from data you already have:
 
 ## Install
 
-You need Node.js 22 or newer.
+You need Node.js 22 or newer and git.
 
-Run it without installing:
+Until 0.1.0 is on npm, build it from a clone:
+
+```sh
+git clone https://github.com/sathew1337/ciflakes
+cd ciflakes
+npm install
+npm run build
+node dist/cli.js vitejs/vite
+```
+
+Everywhere below, `npx ciflakes` stands for `node dist/cli.js` run in the cloned `ciflakes` folder. `npm install` may warn that install scripts of `esbuild` and `fsevents` are not allowed; the build works anyway.
+
+Once 0.1.0 is released from this repository, you can run it without installing:
 
 ```sh
 npx ciflakes owner/repo
@@ -92,9 +108,11 @@ npx ciflakes my-org/my-repo
 # Only the main CI workflow, last 14 days
 npx ciflakes my-org/my-repo --workflow ci.yml --days 14
 
-# Inside a cloned repository, the owner/repo argument can be left out
-cd my-repo && npx ciflakes
+# Any public repository works, for example
+npx ciflakes vitejs/vite
 ```
+
+`owner/repo` is the part of the repository's GitHub URL after `github.com/`.
 
 The first run on a busy repository can take a minute or two. Later runs read most responses from the local cache and finish in seconds.
 
@@ -123,10 +141,12 @@ The numbers in the report:
 
 | Column | Meaning |
 |---|---|
-| `flaky` | Flaky failures of this job divided by all executions of this job in the period |
-| `reruns` | Number of times a failed attempt of this job was followed by a passing one |
-| `wasted` | Total duration of the failed attempts that later passed |
-| `median ... until "Re-run"` | Median time between the end of a failed attempt and the start of the next attempt |
+| `WASTED` | Total duration of the failed attempts that later passed |
+| `FAILED` | Flaky failures of this job: failed attempts followed by a passing one |
+| `RUNS` | Executions of this job in the period. Skipped jobs and the copies GitHub makes of passed jobs on "Re-run failed jobs" don't count |
+| `RATE` | `FAILED` divided by `RUNS`. Red from 5% |
+
+Above the table, "retries" counts the re-runs that followed a flaky failure, and "median wait before a retry" is the median time between the end of a failed attempt and the start of the next one. A job is listed once per workflow, sorted by wasted time. Past 20 jobs, the rest are summed up in one line.
 
 ciflakes can't tell a flaky test from a flaky runner, network or third-party service. All of them show up as flaky jobs, and in each case the time is still wasted.
 
@@ -135,45 +155,50 @@ ciflakes can't tell a flaky test from a flaky runner, network or third-party ser
 Machine-readable output:
 
 ```sh
-npx ciflakes my-org/my-repo --json > flaky.json
+npx ciflakes sathew1337/ciflakes-sandbox --days 7 --json
 ```
 
-<!-- TODO before release: replace with real --json output and keep this shape in sync with renderJson in src/report.ts. -->
+For [ciflakes-sandbox](https://github.com/sathew1337/ciflakes-sandbox), on 9 December 2026:
+
 ```json
 {
-  "repo": "my-org/my-repo",
-  "since": "2026-11-09T00:00:00.000Z",
-  "until": "2026-12-09T00:00:00.000Z",
-  "runs": 2140,
+  "repo": "sathew1337/ciflakes-sandbox",
+  "since": "2026-12-02T14:48:00.195Z",
+  "until": "2026-12-09T14:48:00.195Z",
+  "runs": 36,
   "jobs": [
     {
-      "name": "e2e (chromium, shard 2/4)",
-      "workflow": "CI",
-      "executions": 333,
-      "flakyFailures": 38,
-      "flakyRate": 0.114114,
+      "name": "test (slow)",
+      "workflow": "Flaky",
+      "executions": 13,
+      "flakyFailures": 2,
+      "flakyRate": 0.153846,
       "timeouts": 2,
-      "wastedSeconds": 51720,
-      "lastFailureAt": "2026-12-08T14:02:11Z",
-      "lastFailureUrl": "https://github.com/my-org/my-repo/actions/runs/123/job/456"
+      "wastedSeconds": 145,
+      "lastFailureAt": "2026-12-09T14:13:43Z",
+      "lastFailureUrl": "https://github.com/sathew1337/ciflakes-sandbox/actions/runs/48321035100/job/148363295336"
+    },
+    {
+      "name": "test (random)",
+      "workflow": "Flaky",
+      "executions": 15,
+      "flakyFailures": 3,
+      "flakyRate": 0.2,
+      "timeouts": 0,
+      "wastedSeconds": 9,
+      "lastFailureAt": "2026-12-09T00:53:53Z",
+      "lastFailureUrl": "https://github.com/sathew1337/ciflakes-sandbox/actions/runs/48200089565/job/147949893841"
     }
   ],
   "hiddenJobs": 0,
   "summaryJobs": [],
   "prCheckJobs": [],
-  "previous": {
-    "since": "2026-10-10T00:00:00.000Z",
-    "until": "2026-11-09T00:00:00.000Z",
-    "runs": 1980,
-    "flakyFailures": 44,
-    "wastedSeconds": 52100,
-    "wastedChangePercent": 43
-  },
+  "previous": null,
   "totals": {
-    "flakyFailures": 61,
-    "reruns": 55,
-    "wastedSeconds": 74460,
-    "medianWaitSeconds": 1380
+    "flakyFailures": 5,
+    "reruns": 5,
+    "wastedSeconds": 154,
+    "medianWaitSeconds": 17
   }
 }
 ```
@@ -183,7 +208,7 @@ npx ciflakes my-org/my-repo --json > flaky.json
 Markdown, for pasting into an issue or a team chat:
 
 ```sh
-npx ciflakes my-org/my-repo --markdown | pbcopy
+npx ciflakes my-org/my-repo --markdown | pbcopy    # macOS; on Linux use xclip or wl-copy
 ```
 
 Compare wasted time with the previous period of the same length:
@@ -200,7 +225,9 @@ A badge for your README:
 npx ciflakes my-org/my-repo --badge flaky.svg
 ```
 
-The badge shows the share of job executions that were flaky failures. Below 1% it's green, up to 5% it's yellow, and above 5% it's red. It draws its own background, so it looks the same in GitHub's light and dark themes. See it in [ciflakes-sandbox](https://github.com/sathew1337/ciflakes-sandbox).
+![flaky CI badge of ciflakes-sandbox](https://raw.githubusercontent.com/sathew1337/ciflakes-sandbox/main/flaky.svg)
+
+The badge shows the share of job executions that were flaky failures. Below 1% it's green, up to 5% it's yellow, and above 5% it's red. When rounding to one decimal would cross a threshold, it shows two: 0.95% stays 0.95% on a green badge. It draws its own background, so it looks the same in GitHub's light and dark themes. See it in [ciflakes-sandbox](https://github.com/sathew1337/ciflakes-sandbox).
 
 Jobs are fetched only for runs with re-runs or mixed results, so for the rest the badge counts a typical run of each workflow, taken from the fetched runs or from one recent run. Runs whose jobs were all skipped count as none. This costs one extra request per workflow that had no re-runs.
 
@@ -213,6 +240,8 @@ npx ciflakes my-org/my-repo --min-reruns 3
 ## GitHub Action
 
 The same package runs as an Action in two modes.
+
+> The `v1` tag comes with 0.1.0. Until then, use `sathew1337/ciflakes@main` in the examples below.
 
 ### `report`: a weekly issue
 
@@ -305,7 +334,7 @@ ciflakes has no config file. Everything is set by flags or environment variables
 
 | Flag | Default | Description |
 |---|---|---|
-| `[owner/repo]` | from `git remote` | Repository to analyse |
+| `owner/repo` | required | Repository to analyse |
 | `--days <n>` | `30` | Length of the period, counted back from now |
 | `--workflow <file>` | all | Only this workflow: file name (`ci.yml`, which also finds `ci.yaml`), path or name. Repeat for more |
 | `--branch <name>` | all | Only runs on this branch. Repeat for more |
@@ -341,6 +370,10 @@ Run with `--verbose` to see how many requests were made and how many came from t
 ## What ciflakes does not do
 
 - It doesn't find flaky **tests** inside a job, only flaky **jobs**. Test-level detection needs JUnit reports or log parsing and is planned.
+- It doesn't read the repository from `git remote` yet. Pass `owner/repo` every time.
+- It doesn't count a job as flaky when the later pass came from another pull request run on the same commit, because the title, labels or base branch may have changed in between.
+- `RUNS` is exact only for runs that had a re-run or a mixed result. Every other completed run of the workflow is assumed to have run the job once, so for a job that runs only sometimes, `RUNS` can be too high and `RATE` a little low.
+- It doesn't work with GitHub Enterprise Server.
 - It supports GitHub Actions only.
 - It doesn't re-run, skip or quarantine anything. It only reads and reports.
 - It doesn't calculate costs in money. Runner prices differ by runner type and plan, so the report shows time.

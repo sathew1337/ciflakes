@@ -1785,6 +1785,104 @@ function computeMetrics(runs, jobsByRun, flakes) {
   };
 }
 
+// src/report.ts
+function wastedChange(currentMs, previous) {
+  if (previous.runs === 0 || previous.wastedMs === 0) return null;
+  return Math.round((currentMs - previous.wastedMs) / previous.wastedMs * 100);
+}
+function trendSentence(input, bold = (s) => s) {
+  const prev = input.previous;
+  if (!prev) return null;
+  const span = `the previous ${plural(input.days, "day")}`;
+  const now = input.metrics.totals.wastedMs;
+  if (prev.runs === 0) return `No runs in ${span} to compare with.`;
+  if (prev.wastedMs === 0) {
+    return now === 0 ? `No wasted time in ${span} either.` : `No flaky failures in ${span}.`;
+  }
+  const change = wastedChange(now, prev);
+  const before2 = formatDuration(prev.wastedMs);
+  if (change === 0) return `Wasted time is about the same as in ${span} (${before2}).`;
+  return `Wasted time is ${bold(`${change > 0 ? "up" : "down"} ${Math.abs(change)}%`)} on ${span} (${before2}).`;
+}
+var DEFAULT_LIMIT = 20;
+function formatDuration(ms2) {
+  const s = Math.floor(ms2 / 1e3);
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  if (m < 10) return s % 60 === 0 ? `${m}m` : `${m}m ${s % 60}s`;
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return m % 60 === 0 ? `${h}h` : `${h}h ${m % 60}m`;
+  const d = Math.floor(h / 24);
+  return h % 24 === 0 ? `${d}d` : `${d}d ${h % 24}h`;
+}
+function formatCount(n) {
+  return n.toLocaleString("en-US");
+}
+function formatRate(rate) {
+  if (rate === 0) return "0%";
+  if (rate < 5e-4) return "<0.1%";
+  return `${(rate * 100).toFixed(1)}%`;
+}
+var plural = (n, one, many = `${one}s`) => `${formatCount(n)} ${n === 1 ? one : many}`;
+function leftOutSentences(metrics, name) {
+  const out = [];
+  if (metrics.aggregates.length > 0) {
+    out.push(
+      `Left out ${plural(metrics.aggregates.length, "summary job")} that only failed after another job had failed: ${metrics.aggregates.map(name).join(", ")}.`
+    );
+  }
+  if (metrics.prChecks.length > 0) {
+    out.push(
+      `Left out ${plural(metrics.prChecks.length, "pull request check")} of the title or labels, which pass on a re-run once the pull request is fixed: ${metrics.prChecks.map(name).join(", ")}.`
+    );
+  }
+  return out;
+}
+function visibleJobs(metrics, minReruns) {
+  const jobs = metrics.jobs.filter((j) => j.flakyFailures >= minReruns);
+  return { jobs, hidden: metrics.jobs.length - jobs.length };
+}
+var mdCell = (text) => text.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\n/g, " ");
+function renderMarkdown(input, limit = DEFAULT_LIMIT) {
+  const { metrics } = input;
+  const t = metrics.totals;
+  const period = `last ${plural(input.days, "day")}`;
+  const lines = [`### Flaky jobs in ${mdCell(input.repo)}`, ""];
+  if (metrics.jobs.length === 0) {
+    lines.push(
+      input.runs === 0 ? `No workflow runs in the ${period}.` : `No flaky jobs in the ${period}: no job failed and then passed on the same commit in ${plural(input.runs, "run")}.`
+    );
+    const trend = trendSentence(input);
+    if (trend) lines.push("", trend);
+    return `${lines.join("\n")}
+`;
+  }
+  const timeouts = metrics.jobs.reduce((n, j) => n + j.timeouts, 0);
+  lines.push(
+    `In the ${period} (${plural(input.runs, "run")}), ${plural(t.flakyFailures, "flaky failure")} in ${plural(metrics.jobs.length, "job")} wasted **${formatDuration(t.wastedMs)}** of runner time` + (timeouts > 0 ? ` (${plural(timeouts, "timeout")})` : "") + ` and took ${plural(t.retries, "retry", "retries")}.` + (t.medianRetryDelayMs !== null ? ` Median wait before a retry: ${formatDuration(t.medianRetryDelayMs)}.` : "") + (trendSentence(input, (s) => `**${s}**`) ? ` ${trendSentence(input, (s) => `**${s}**`)}` : "")
+  );
+  const { jobs, hidden } = visibleJobs(metrics, input.minReruns);
+  lines.push("");
+  if (jobs.length > 0) {
+    lines.push("| Job | Wasted | Flaky failures | Runs | Rate | Latest |", "|---|---:|---:|---:|---:|---|");
+    for (const j of jobs.slice(0, limit)) {
+      const latest = j.lastFailureUrl ? `[failure](${j.lastFailureUrl})` : "";
+      lines.push(
+        `| ${mdCell(`${j.workflow} / ${j.job}`)} | ${formatDuration(j.wastedMs)} | ${formatCount(j.flakyFailures)} | ${formatCount(j.executions)} | ${formatRate(j.rate)} | ${latest} |`
+      );
+    }
+  }
+  const notes = [];
+  const rest = jobs.length - limit;
+  if (rest > 0) notes.push(`${plural(rest, "more job")} not listed.`);
+  if (hidden > 0) notes.push(`${plural(hidden, "job")} re-run fewer than ${plural(input.minReruns, "time")} not listed.`);
+  notes.push(...leftOutSentences(metrics, (j) => mdCell(`${j.workflow} / ${j.job}`)));
+  if (notes.length > 0) lines.push("", ...notes);
+  return `${lines.join("\n")}
+`;
+}
+
 // src/runs.ts
 var PAGE_SIZE = 100;
 var MAX_RESULTS = 1e3;
@@ -1892,7 +1990,7 @@ async function analyzeRepo(client, repo, days, { filter = {}, until, checkWorkfl
   const result = await fetchRuns(client, repo, {
     since,
     until,
-    onProgress: progress && ((p) => progress(`Fetching runs: ${p.windowsDone}/${p.windowsTotal} periods, ${p.runs} runs`))
+    onProgress: progress && ((p) => progress(`Fetching runs: ${p.windowsDone}/${p.windowsTotal} periods, ${formatCount(p.runs)} runs`))
   });
   progress?.("");
   const runs = filterRuns(result.runs, filter);
@@ -4054,104 +4152,6 @@ function parseRepo(input) {
   const [owner, repo] = parts;
   if (!NAME.test(owner) || !NAME.test(repo)) return void 0;
   return { owner, repo };
-}
-
-// src/report.ts
-function wastedChange(currentMs, previous) {
-  if (previous.runs === 0 || previous.wastedMs === 0) return null;
-  return Math.round((currentMs - previous.wastedMs) / previous.wastedMs * 100);
-}
-function trendSentence(input, bold = (s) => s) {
-  const prev = input.previous;
-  if (!prev) return null;
-  const span = `the previous ${plural(input.days, "day")}`;
-  const now = input.metrics.totals.wastedMs;
-  if (prev.runs === 0) return `No runs in ${span} to compare with.`;
-  if (prev.wastedMs === 0) {
-    return now === 0 ? `No wasted time in ${span} either.` : `No flaky failures in ${span}.`;
-  }
-  const change = wastedChange(now, prev);
-  const before2 = formatDuration(prev.wastedMs);
-  if (change === 0) return `Wasted time is about the same as in ${span} (${before2}).`;
-  return `Wasted time is ${bold(`${change > 0 ? "up" : "down"} ${Math.abs(change)}%`)} on ${span} (${before2}).`;
-}
-var DEFAULT_LIMIT = 20;
-function formatDuration(ms2) {
-  const s = Math.floor(ms2 / 1e3);
-  if (s < 60) return `${s}s`;
-  const m = Math.floor(s / 60);
-  if (m < 10) return s % 60 === 0 ? `${m}m` : `${m}m ${s % 60}s`;
-  if (m < 60) return `${m}m`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return m % 60 === 0 ? `${h}h` : `${h}h ${m % 60}m`;
-  const d = Math.floor(h / 24);
-  return h % 24 === 0 ? `${d}d` : `${d}d ${h % 24}h`;
-}
-function formatCount(n) {
-  return n.toLocaleString("en-US");
-}
-function formatRate(rate) {
-  if (rate === 0) return "0%";
-  if (rate < 5e-4) return "<0.1%";
-  return `${(rate * 100).toFixed(1)}%`;
-}
-var plural = (n, one, many = `${one}s`) => `${formatCount(n)} ${n === 1 ? one : many}`;
-function leftOutSentences(metrics, name) {
-  const out = [];
-  if (metrics.aggregates.length > 0) {
-    out.push(
-      `Left out ${plural(metrics.aggregates.length, "summary job")} that only failed after another job had failed: ${metrics.aggregates.map(name).join(", ")}.`
-    );
-  }
-  if (metrics.prChecks.length > 0) {
-    out.push(
-      `Left out ${plural(metrics.prChecks.length, "pull request check")} of the title or labels, which pass on a re-run once the pull request is fixed: ${metrics.prChecks.map(name).join(", ")}.`
-    );
-  }
-  return out;
-}
-function visibleJobs(metrics, minReruns) {
-  const jobs = metrics.jobs.filter((j) => j.flakyFailures >= minReruns);
-  return { jobs, hidden: metrics.jobs.length - jobs.length };
-}
-var mdCell = (text) => text.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\n/g, " ");
-function renderMarkdown(input, limit = DEFAULT_LIMIT) {
-  const { metrics } = input;
-  const t = metrics.totals;
-  const period = `last ${plural(input.days, "day")}`;
-  const lines = [`### Flaky jobs in ${mdCell(input.repo)}`, ""];
-  if (metrics.jobs.length === 0) {
-    lines.push(
-      input.runs === 0 ? `No workflow runs in the ${period}.` : `No flaky jobs in the ${period}: no job failed and then passed on the same commit in ${plural(input.runs, "run")}.`
-    );
-    const trend = trendSentence(input);
-    if (trend) lines.push("", trend);
-    return `${lines.join("\n")}
-`;
-  }
-  const timeouts = metrics.jobs.reduce((n, j) => n + j.timeouts, 0);
-  lines.push(
-    `In the ${period} (${plural(input.runs, "run")}), ${plural(t.flakyFailures, "flaky failure")} in ${plural(metrics.jobs.length, "job")} wasted **${formatDuration(t.wastedMs)}** of runner time` + (timeouts > 0 ? ` (${plural(timeouts, "timeout")})` : "") + ` and took ${plural(t.retries, "retry", "retries")}.` + (t.medianRetryDelayMs !== null ? ` Median wait before a retry: ${formatDuration(t.medianRetryDelayMs)}.` : "") + (trendSentence(input, (s) => `**${s}**`) ? ` ${trendSentence(input, (s) => `**${s}**`)}` : "")
-  );
-  const { jobs, hidden } = visibleJobs(metrics, input.minReruns);
-  lines.push("");
-  if (jobs.length > 0) {
-    lines.push("| Job | Wasted | Flaky failures | Runs | Rate | Latest |", "|---|---:|---:|---:|---:|---|");
-    for (const j of jobs.slice(0, limit)) {
-      const latest = j.lastFailureUrl ? `[failure](${j.lastFailureUrl})` : "";
-      lines.push(
-        `| ${mdCell(`${j.workflow} / ${j.job}`)} | ${formatDuration(j.wastedMs)} | ${formatCount(j.flakyFailures)} | ${formatCount(j.executions)} | ${formatRate(j.rate)} | ${latest} |`
-      );
-    }
-  }
-  const notes = [];
-  const rest = jobs.length - limit;
-  if (rest > 0) notes.push(`${plural(rest, "more job")} not listed.`);
-  if (hidden > 0) notes.push(`${plural(hidden, "job")} re-run fewer than ${plural(input.minReruns, "time")} not listed.`);
-  notes.push(...leftOutSentences(metrics, (j) => mdCell(`${j.workflow} / ${j.job}`)));
-  if (notes.length > 0) lines.push("", ...notes);
-  return `${lines.join("\n")}
-`;
 }
 
 // src/action.ts
