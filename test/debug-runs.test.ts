@@ -16,6 +16,10 @@ describe("debug runs", () => {
     expect(r.stdout).toContain("runs with re-runs or mixed results: 0\n");
     expect(r.stdout).toContain("requests: 3 for runs, 0 for jobs (0% of the run count), 0 for annotations\n");
     expect(r.stdout).toContain("flakes: 0 in 0 runs (0 re-run in the same run, 0 in a later run), 0 of them timeouts\n");
+    expect(r.stdout).toContain(
+      "counted: 0 flakes, 0 flaky failures, 0 retries, 0.0 min wasted, median wait before a retry -\n" +
+        "left out as summary jobs: 0\n",
+    );
     expect(r.stderr).toBe("");
   });
 

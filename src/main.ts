@@ -6,6 +6,7 @@ import { createClient, getRateLimit } from "./github.js";
 import { formatRepo, parseRepo } from "./repo.js";
 import { cancelledBeforePass, findFlakes, findTimeouts } from "./detect.js";
 import { fetchJobs, selectRuns } from "./jobs.js";
+import { computeMetrics, type JobMetrics } from "./metrics.js";
 import { fetchRuns } from "./runs.js";
 import { resolveToken, type ResolvedToken } from "./token.js";
 
@@ -174,12 +175,11 @@ async function debugRuns(
     const timeouts = await findTimeouts(client, repo, cancelledBeforePass(selected, jobs.jobs));
     const flakes = findFlakes(selected, jobs.jobs, timeouts.timedOut);
     const crossRun = flakes.filter((f) => f.rule === "cross-run").length;
-    const byJob = new Map<string, number>();
-    for (const f of flakes) {
-      const key = `${f.run.name} / ${f.jobName}`;
-      byJob.set(key, (byJob.get(key) ?? 0) + 1);
-    }
-    const top = [...byJob].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5);
+    const metrics = computeMetrics(result.runs, jobs.jobs, flakes);
+    const t = metrics.totals;
+    const row = (m: JobMetrics) =>
+      `  ${minutes(m.wastedMs)} min  ${m.flakyFailures}/${m.executions} (${(m.rate * 100).toFixed(1)}%)  ` +
+      `${m.workflow} / ${m.job}\n`;
     const inProgress = result.runs.filter((r) => r.status !== "completed").length;
     const jobCount = [...jobs.jobs.values()].reduce((n, js) => n + js.length, 0);
     const share = result.runs.length === 0 ? 0 : Math.round((jobs.requests / result.runs.length) * 100);
@@ -194,7 +194,13 @@ async function debugRuns(
         `flakes: ${flakes.length} in ${new Set(flakes.map((f) => f.run.id)).size} runs ` +
         `(${flakes.length - crossRun} re-run in the same run, ${crossRun} in a later run), ` +
         `${flakes.reduce((n, f) => n + f.timeouts, 0)} of them timeouts\n` +
-        top.map(([name, n]) => `  ${n}  ${name}\n`).join(""),
+        `counted: ${t.flakes} flakes, ${t.flakyFailures} flaky failures, ${t.retries} retries, ` +
+        `${minutes(t.wastedMs)} min wasted, median wait before a retry ` +
+        `${t.medianRetryDelayMs === null ? "-" : `${minutes(t.medianRetryDelayMs)} min`}\n` +
+        `left out as summary jobs: ${metrics.aggregates.length}` +
+        (metrics.aggregates.length ? ` (${metrics.aggregates.map((m) => `${m.workflow} / ${m.job}`).join(", ")})` : "") +
+        "\n" +
+        metrics.jobs.slice(0, 5).map(row).join(""),
     );
     const total = result.requests + jobs.requests + timeouts.requests;
     if (opts.verbose) io.stderr(cacheReport(total, stats, dir));
@@ -207,6 +213,11 @@ async function debugRuns(
     io.stderr(`${describeError(err, token.source)}\n`);
     return 1;
   }
+}
+
+/** Minutes with one decimal, for debug output. */
+function minutes(ms: number): string {
+  return (ms / 60_000).toFixed(1);
 }
 
 async function debugRate(token: ResolvedToken, opts: RunOptions, io: Io): Promise<number> {
