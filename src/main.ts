@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
-import { badgeColor, renderBadge } from "./badge.js";
+import { badgeColor, badgeValue, renderBadge } from "./badge.js";
 import { sampleRuns, totalExecutions } from "./executions.js";
 import pkg from "../package.json" with { type: "json" };
 import { cacheDir, createCachedFetch, stripHints, type CacheStats } from "./cache.js";
@@ -360,7 +360,7 @@ async function report(repo: Repo, o: ReportOptions, token: ResolvedToken, opts: 
       io.stderr(
         rate === null
           ? `Wrote ${o.badge}: no job executions in the period.\n`
-          : `Wrote ${o.badge}: ${formatRate(rate)} of ${formatCount(executions)} job executions were flaky failures (${color}).\n`,
+          : `Wrote ${o.badge}: ${badgeValue(rate)} of ${formatCount(executions)} job executions were flaky failures (${color}).\n`,
       );
     }
     if (opts.verbose) {

@@ -3,6 +3,7 @@ import { filterRuns, listWorkflows, matchesWorkflow, type RunFilter } from "./fi
 import type { Client } from "./github.js";
 import { fetchJobs, selectRuns } from "./jobs.js";
 import { computeMetrics } from "./metrics.js";
+import { formatCount } from "./report.js";
 import type { Repo } from "./repo.js";
 import { fetchRuns } from "./runs.js";
 
@@ -30,7 +31,7 @@ export async function analyzeRepo(
   const result = await fetchRuns(client, repo, {
     since,
     until,
-    onProgress: progress && ((p) => progress(`Fetching runs: ${p.windowsDone}/${p.windowsTotal} periods, ${p.runs} runs`)),
+    onProgress: progress && ((p) => progress(`Fetching runs: ${p.windowsDone}/${p.windowsTotal} periods, ${formatCount(p.runs)} runs`)),
   });
   progress?.("");
   const runs = filterRuns(result.runs, filter);
