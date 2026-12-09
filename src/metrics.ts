@@ -69,7 +69,7 @@ function duration(job: Job): number {
  * Jobs that really ran. A re-run of failed jobs copies the jobs that passed
  * into the new attempt with a new id but the same start and end time.
  */
-function executions(jobs: Job[]): Job[] {
+export function executions(jobs: Job[]): Job[] {
   const seen = new Set<string>();
   const out: Job[] = [];
   for (const j of [...jobs].sort((a, b) => a.runAttempt - b.runAttempt || a.id - b.id)) {

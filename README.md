@@ -9,7 +9,7 @@ Find the GitHub Actions jobs that fail, get re-run, and pass on the same commit,
 
 ciflakes reads the run history your repository already has. You don't need to add config, create an account or change your workflows.
 
-> **Status:** early development, not on npm yet. The report, `--json`, `--markdown`, `--trend` and the filters work from a clone (`npm install && npm run build && node dist/cli.js owner/repo`). `--badge`, reading the repository from `git remote` and the GitHub Action are planned for 0.1.0.
+> **Status:** early development, not on npm yet. The report, `--json`, `--markdown`, `--trend`, `--badge` and the filters work from a clone (`npm install && npm run build && node dist/cli.js owner/repo`). Reading the repository from `git remote` and the GitHub Action are planned for 0.1.0.
 
 ```sh
 npx ciflakes owner/repo
@@ -200,7 +200,9 @@ A badge for your README:
 npx ciflakes my-org/my-repo --badge flaky.svg
 ```
 
-The badge shows the share of job executions that were flaky failures. Below 1% it's green, up to 5% it's yellow, and above 5% it's red.
+The badge shows the share of job executions that were flaky failures. Below 1% it's green, up to 5% it's yellow, and above 5% it's red. It draws its own background, so it looks the same in GitHub's light and dark themes. See it in [ciflakes-sandbox](https://github.com/sathew1337/ciflakes-sandbox).
+
+Jobs are fetched only for runs with re-runs or mixed results, so for the rest the badge counts a typical run of each workflow, taken from the fetched runs or from one recent run. Runs whose jobs were all skipped count as none. This costs one extra request per workflow that had no re-runs.
 
 Only show jobs that were re-run at least 3 times:
 

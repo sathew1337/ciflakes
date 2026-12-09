@@ -1,4 +1,7 @@
+import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
+import { badgeColor, renderBadge } from "./badge.js";
+import { sampleRuns, totalExecutions } from "./executions.js";
 import pkg from "../package.json" with { type: "json" };
 import { cacheDir, createCachedFetch, stripHints, type CacheStats } from "./cache.js";
 import { describeError } from "./errors.js";
@@ -8,7 +11,7 @@ import { cancelledBeforePass, findFlakes, findTimeouts } from "./detect.js";
 import { fetchJobs, selectRuns } from "./jobs.js";
 import { computeMetrics, type JobMetrics } from "./metrics.js";
 import { filterRuns, listWorkflows, matchesWorkflow, type RunFilter } from "./filter.js";
-import { renderJson, renderMarkdown, renderReport, type PreviousPeriod } from "./report.js";
+import { formatCount, formatRate, renderJson, renderMarkdown, renderReport, type PreviousPeriod } from "./report.js";
 import { fetchRuns } from "./runs.js";
 import { resolveToken, type ResolvedToken } from "./token.js";
 
@@ -31,6 +34,8 @@ export interface Io {
   stdoutIsTTY?: boolean;
   /** Terminal width, when stdout is a terminal. */
   columns?: number;
+  /** Injected in tests. */
+  writeFile?: (path: string, data: string) => Promise<void>;
 }
 
 export const HELP = `ciflakes ${pkg.version}
@@ -51,6 +56,9 @@ Options
   --min-reruns <n>    Hide jobs re-run fewer times than this (default: 1)
   --json              Print JSON instead of the table
   --markdown          Print a Markdown summary and table
+  --badge <file>      Also write an SVG badge with the share of job executions
+                      that were flaky failures: green below 1%, yellow up to
+                      5%, red above
   --trend             Compare wasted time with the previous period of the
                       same length, fetching it if the cache doesn't have it.
                       Without this flag the comparison is shown only when the
@@ -72,6 +80,7 @@ Examples
   ciflakes my-org/my-repo --branch main --min-reruns 3
   ciflakes my-org/my-repo --days 7 --trend
   ciflakes my-org/my-repo --json > flaky.json
+  ciflakes my-org/my-repo --badge flaky.svg
 
 Environment
   GITHUB_TOKEN, GH_TOKEN  GitHub token
@@ -101,6 +110,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
         json: { type: "boolean" },
         markdown: { type: "boolean" },
         trend: { type: "boolean" },
+        badge: { type: "string" },
       },
     });
   } catch (err) {
@@ -133,6 +143,10 @@ export async function run(argv: string[], io: Io): Promise<number> {
   }
   if (values.json && values.markdown) {
     io.stderr("Use either --json or --markdown, not both.\n");
+    return 2;
+  }
+  if (values.badge !== undefined && values.badge.trim() === "") {
+    io.stderr("--badge needs a file name.\n");
     return 2;
   }
   for (const [flag, list] of [["--workflow", values.workflow], ["--branch", values.branch]] as const) {
@@ -177,6 +191,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
       minReruns,
       format: values.json ? "json" : values.markdown ? "markdown" : "table",
       trend: !!values.trend,
+      badge: values.badge,
     },
     token,
     { cache: !values["no-cache"], verbose: !!values.verbose },
@@ -307,6 +322,8 @@ interface ReportOptions {
   format: "table" | "json" | "markdown";
   /** Fetch the previous period if the cache doesn't have it. */
   trend: boolean;
+  /** Write an SVG badge to this file. */
+  badge?: string;
 }
 
 /**
@@ -373,8 +390,25 @@ async function report(repo: RepoRef, o: ReportOptions, token: ResolvedToken, opt
         }),
       );
     }
+    let badgeRequests = 0;
+    if (o.badge) {
+      // How many jobs ran in all, for the share of flaky failures.
+      const samples = await fetchJobs(client, repo, sampleRuns(a.runs, a.jobs.jobs));
+      badgeRequests = samples.requests;
+      const executions = totalExecutions(a.runs, a.jobs.jobs, samples.jobs);
+      const rate = executions > 0 ? a.metrics.totals.flakyFailures / executions : null;
+      await (io.writeFile ?? ((path, data) => writeFile(path, data, "utf8")))(o.badge, renderBadge({ rate }));
+      const color = { "#4c1": "green", "#dfb317": "yellow", "#e05d44": "red" }[badgeColor(rate)] ?? "grey";
+      io.stderr(
+        rate === null
+          ? `Wrote ${o.badge}: no job executions in the period.\n`
+          : `Wrote ${o.badge}: ${formatRate(rate)} of ${formatCount(executions)} job executions were flaky failures (${color}).\n`,
+      );
+    }
     if (opts.verbose) {
-      io.stderr(cacheReport(a.result.requests + a.jobs.requests + a.timeouts.requests + previous.requests, stats, dir));
+      io.stderr(
+        cacheReport(a.result.requests + a.jobs.requests + a.timeouts.requests + previous.requests + badgeRequests, stats, dir),
+      );
     }
     if (a.result.truncated) truncatedWarning(io);
     return 0;
