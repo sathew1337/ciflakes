@@ -144,7 +144,9 @@ export async function fetchRuns(
         per_page: PAGE_SIZE,
         page: n,
       });
-      return data as { total_count: number; workflow_runs: ApiRun[] };
+      const body = data as { total_count: number; workflow_runs: ApiRun[] };
+      if (!Array.isArray(body.workflow_runs)) throw new Error("GitHub sent an unexpected answer for the list of runs.");
+      return body;
     });
 
   const add = (runs: ApiRun[]) => {
