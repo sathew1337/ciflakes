@@ -1,5 +1,9 @@
 # 50 repositories, 30 days (December 2026)
 
+![CI hours lost to flaky failures in 30 days, top 15 of 50 repositories](../../docs/flaky-hours-2026-12.png)
+
+A one-page summary of the method is in [METHOD.md](METHOD.md). The chart is drawn by `node scripts/research-chart.mjs research/2026-12 > docs/flaky-hours-2026-12.svg` and turned into PNG on a Mac by `swift scripts/svg2png.swift docs/flaky-hours-2026-12.svg docs/flaky-hours-2026-12.png 1200 675 1`.
+
 On 9 December 2026, ciflakes 0.1.0 ran against 50 popular public repositories with `--days 30 --json`. Each repository got its own 30-day window ending at the moment its run started, between 15:54 and 20:29 UTC, so the windows differ by up to 5 hours.
 
 ## Files
