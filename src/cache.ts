@@ -20,13 +20,25 @@ export interface CacheStats {
   revalidated: number;
   /** Downloaded in full. */
   downloaded: number;
+  /** Offline only: requests the cache could not answer. */
+  missed: number;
 }
 
 export interface CachedFetchOptions {
   dir: string;
   fetch: typeof globalThis.fetch;
   now: () => Date;
+  /**
+   * Answer only from disk, also with entries that are not final yet, and
+   * never touch the network. A request the cache can't answer gets 410 Gone
+   * and counts in `stats.missed`, so the caller can tell the data is
+   * incomplete.
+   */
+  offline?: boolean;
 }
+
+/** Header on the 410 response an offline cache gives for a request it can't answer. */
+export const CACHE_MISS_HEADER = "x-ciflakes-cache-miss";
 
 interface Entry {
   url: string;
@@ -211,7 +223,7 @@ export function createCachedFetch(opts: CachedFetchOptions): {
   fetch: typeof globalThis.fetch;
   stats: CacheStats;
 } {
-  const stats: CacheStats = { fresh: 0, revalidated: 0, downloaded: 0 };
+  const stats: CacheStats = { fresh: 0, revalidated: 0, downloaded: 0, missed: 0 };
 
   const cachedFetch: typeof globalThis.fetch = async (input, init) => {
     const request = new Request(input, init);
@@ -221,6 +233,20 @@ export function createCachedFetch(opts: CachedFetchOptions): {
 
     const runState = request.headers.get(RUN_STATE_HEADER) ?? undefined;
     const entry = await readEntry(file);
+    if (opts.offline) {
+      if (entry && entry.url === url.href) {
+        stats.fresh++;
+        return fromEntry(entry);
+      }
+      stats.missed++;
+      return withUrl(
+        new Response(JSON.stringify({ message: "Not in the local cache" }), {
+          status: 410,
+          headers: { "content-type": "application/json", [CACHE_MISS_HEADER]: "1" },
+        }),
+        url.href,
+      );
+    }
     if (entry && entry.url === url.href) {
       const final = entry.finalAfter !== null && opts.now().getTime() >= entry.finalAfter;
       const sameRun = runState !== undefined && entry.runState === runState;

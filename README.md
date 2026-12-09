@@ -9,7 +9,7 @@ Find the GitHub Actions jobs that fail, get re-run, and pass on the same commit,
 
 ciflakes reads the run history your repository already has. You don't need to add config, create an account or change your workflows.
 
-> **Status:** early development, not on npm yet. The report, `--json`, `--markdown` and the filters work from a clone (`npm install && npm run build && node dist/cli.js owner/repo`). `--trend`, `--badge`, reading the repository from `git remote` and the GitHub Action are planned for 0.1.0.
+> **Status:** early development, not on npm yet. The report, `--json`, `--markdown`, `--trend` and the filters work from a clone (`npm install && npm run build && node dist/cli.js owner/repo`). `--badge`, reading the repository from `git remote` and the GitHub Action are planned for 0.1.0.
 
 ```sh
 npx ciflakes owner/repo
@@ -161,6 +161,14 @@ npx ciflakes my-org/my-repo --json > flaky.json
   "hiddenJobs": 0,
   "summaryJobs": [],
   "prCheckJobs": [],
+  "previous": {
+    "since": "2026-10-10T00:00:00.000Z",
+    "until": "2026-11-09T00:00:00.000Z",
+    "runs": 1980,
+    "flakyFailures": 44,
+    "wastedSeconds": 52100,
+    "wastedChangePercent": 43
+  },
   "totals": {
     "flakyFailures": 61,
     "reruns": 55,
@@ -170,7 +178,7 @@ npx ciflakes my-org/my-repo --json > flaky.json
 }
 ```
 
-`jobs` leaves out jobs hidden by `--min-reruns` (counted in `hiddenJobs`), while `totals` cover all jobs. `summaryJobs` and `prCheckJobs` list the jobs left out of both.
+`jobs` leaves out jobs hidden by `--min-reruns` (counted in `hiddenJobs`), while `totals` cover all jobs. `summaryJobs` and `prCheckJobs` list the jobs left out of both. `previous` is `null` unless the previous period was fetched with `--trend` or found whole in the cache, and `wastedChangePercent` is `null` when that period had no wasted time.
 
 Markdown, for pasting into an issue or a team chat:
 
@@ -178,11 +186,13 @@ Markdown, for pasting into an issue or a team chat:
 npx ciflakes my-org/my-repo --markdown | pbcopy
 ```
 
-Compare with the previous period of the same length:
+Compare wasted time with the previous period of the same length:
 
 ```sh
 npx ciflakes my-org/my-repo --trend
 ```
+
+Without `--trend`, the comparison still shows up when the local cache already has the whole previous period, for example after a run with twice the `--days`. Nothing is fetched for it then, and if any part is missing the comparison is left out.
 
 A badge for your README:
 
@@ -284,7 +294,7 @@ ciflakes has no config file. Everything is set by flags or environment variables
 | `--workflow <file>` | all | Only this workflow: file name (`ci.yml`, which also finds `ci.yaml`), path or name. Repeat for more |
 | `--branch <name>` | all | Only runs on this branch. Repeat for more |
 | `--min-reruns <n>` | `1` | Hide jobs re-run fewer times than this |
-| `--trend` | off | Also fetch the previous period and show the change |
+| `--trend` | off | Also fetch the previous period and show the change in wasted time. Without it, the change is shown only when the cache has the whole previous period |
 | `--json` | off | Print JSON instead of the table |
 | `--markdown` | off | Print a Markdown table |
 | `--badge <file>` | off | Write an SVG badge to this file |

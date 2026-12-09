@@ -100,8 +100,8 @@ describe("createCachedFetch", () => {
 
     expect(server.seen.map((s) => s.ifNoneMatch)).toEqual([null, '"v1"']);
     expect(data.workflow_runs[0].id).toBe(1);
-    expect(first.stats).toEqual({ fresh: 0, revalidated: 0, downloaded: 1 });
-    expect(second.stats).toEqual({ fresh: 0, revalidated: 1, downloaded: 0 });
+    expect(first.stats).toEqual({ fresh: 0, revalidated: 0, downloaded: 1, missed: 0 });
+    expect(second.stats).toEqual({ fresh: 0, revalidated: 1, downloaded: 0, missed: 0 });
   });
 
   it("gives cached responses their URL, which Octokit's paginate reads", async () => {

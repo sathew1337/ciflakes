@@ -6,6 +6,38 @@ export interface ReportInput {
   /** Runs looked at in the period. */
   runs: number;
   metrics: Metrics;
+  /** The period of the same length just before this one, when known. */
+  previous?: PreviousPeriod | null;
+}
+
+export interface PreviousPeriod {
+  since: Date;
+  until: Date;
+  runs: number;
+  flakyFailures: number;
+  wastedMs: number;
+}
+
+/** Change of wasted time against the previous period in whole percent, or null when there is nothing to compare. */
+export function wastedChange(currentMs: number, previous: PreviousPeriod): number | null {
+  if (previous.runs === 0 || previous.wastedMs === 0) return null;
+  return Math.round(((currentMs - previous.wastedMs) / previous.wastedMs) * 100);
+}
+
+/** One sentence comparing wasted time with the previous period. */
+function trendSentence(input: ReportInput, bold: (s: string) => string = (s) => s): string | null {
+  const prev = input.previous;
+  if (!prev) return null;
+  const span = `the previous ${plural(input.days, "day")}`;
+  const now = input.metrics.totals.wastedMs;
+  if (prev.runs === 0) return `No runs in ${span} to compare with.`;
+  if (prev.wastedMs === 0) {
+    return now === 0 ? `No wasted time in ${span} either.` : `No flaky failures in ${span}.`;
+  }
+  const change = wastedChange(now, prev)!;
+  const before = formatDuration(prev.wastedMs);
+  if (change === 0) return `Wasted time is about the same as in ${span} (${before}).`;
+  return `Wasted time is ${bold(`${change > 0 ? "up" : "down"} ${Math.abs(change)}%`)} on ${span} (${before}).`;
 }
 
 export interface ReportOptions {
@@ -94,6 +126,8 @@ export function renderReport(input: ReportInput, opts: ReportOptions): string {
           ? `No flaky jobs in ${plural(input.runs, "run")}, apart from the jobs below.`
           : `No flaky jobs: no job failed and then passed on the same commit in ${plural(input.runs, "run")}.`,
     );
+    const trend = trendSentence(input);
+    if (trend) lines.push(...wrap(trend, width));
     lines.push(...leftOutNotes(metrics, width, p));
     return `${lines.join("\n")}\n`;
   }
@@ -111,6 +145,8 @@ export function renderReport(input: ReportInput, opts: ReportOptions): string {
   if (t.medianRetryDelayMs !== null) {
     lines.push(`Median wait before a retry: ${formatDuration(t.medianRetryDelayMs)}.`);
   }
+  const trend = trendSentence(input, p.bold);
+  if (trend) lines.push(...wrap(trend, width));
   lines.push("");
   const { jobs, hidden } = visibleJobs(metrics, opts.minReruns ?? 1);
   if (jobs.length > 0) lines.push(...table(jobs.slice(0, limit), width, p));
@@ -239,6 +275,16 @@ export function renderJson(input: JsonInput): string {
       hiddenJobs: hidden,
       summaryJobs: input.metrics.aggregates.map(job),
       prCheckJobs: input.metrics.prChecks.map(job),
+      previous: input.previous
+        ? {
+            since: input.previous.since.toISOString(),
+            until: input.previous.until.toISOString(),
+            runs: input.previous.runs,
+            flakyFailures: input.previous.flakyFailures,
+            wastedSeconds: seconds(input.previous.wastedMs),
+            wastedChangePercent: wastedChange(t.wastedMs, input.previous),
+          }
+        : null,
       totals: {
         flakyFailures: t.flakyFailures,
         reruns: t.retries,
@@ -265,6 +311,8 @@ export function renderMarkdown(input: ReportInput & { minReruns: number }, limit
         ? `No workflow runs in the ${period}.`
         : `No flaky jobs in the ${period}: no job failed and then passed on the same commit in ${plural(input.runs, "run")}.`,
     );
+    const trend = trendSentence(input);
+    if (trend) lines.push("", trend);
     return `${lines.join("\n")}\n`;
   }
   const timeouts = metrics.jobs.reduce((n, j) => n + j.timeouts, 0);
@@ -273,7 +321,8 @@ export function renderMarkdown(input: ReportInput & { minReruns: number }, limit
       `${plural(metrics.jobs.length, "job")} wasted **${formatDuration(t.wastedMs)}** of runner time` +
       (timeouts > 0 ? ` (${plural(timeouts, "timeout")})` : "") +
       ` and took ${plural(t.retries, "retry", "retries")}.` +
-      (t.medianRetryDelayMs !== null ? ` Median wait before a retry: ${formatDuration(t.medianRetryDelayMs)}.` : ""),
+      (t.medianRetryDelayMs !== null ? ` Median wait before a retry: ${formatDuration(t.medianRetryDelayMs)}.` : "") +
+      (trendSentence(input, (s) => `**${s}**`) ? ` ${trendSentence(input, (s) => `**${s}**`)}` : ""),
   );
   const { jobs, hidden } = visibleJobs(metrics, input.minReruns);
   lines.push("");
