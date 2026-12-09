@@ -9,7 +9,7 @@ Find the GitHub Actions jobs that fail, get re-run, and pass on the same commit,
 
 ciflakes reads the run history your repository already has. You don't need to add config, create an account or change your workflows.
 
-> **Status:** early development. The commands below describe the planned 0.1.0 release and don't work yet.
+> **Status:** early development, not on npm yet. The report, `--json`, `--markdown` and the filters work from a clone (`npm install && npm run build && node dist/cli.js owner/repo`). `--trend`, `--badge`, reading the repository from `git remote` and the GitHub Action are planned for 0.1.0.
 
 ```sh
 npx ciflakes owner/repo
@@ -103,7 +103,7 @@ The first run on a busy repository can take a minute or two. Later runs read mos
 A job counts as flaky when it fails and then passes **on the same commit**. ciflakes looks for two patterns:
 
 1. **Re-run of the same workflow run.** Attempt 1 of a job ends in `failure` or `timed_out`, and a later attempt of the same run ends in `success`. This is what happens when someone clicks "Re-run failed jobs".
-2. **Another run on the same commit.** Two runs of the same workflow, triggered by the same event, on the same `head_sha`. The earlier one has a failed job, and the later one has the same job passing. This is what happens when someone re-triggers a workflow manually or pushes the same commit again.
+2. **Another run on the same commit.** Two runs of the same workflow, triggered by the same event, on the same `head_sha`. The earlier one has a failed job, and the later one has the same job passing. This is what happens when someone re-triggers a workflow manually or pushes the same commit again. It applies to `push`, `merge_group` and `schedule` runs only: a `pull_request` run tests a merge with the base branch and can depend on the title or labels, so a later pass can have a real reason.
 
 An event is counted once even when it matches both patterns.
 
@@ -112,6 +112,10 @@ What is not counted:
 - `cancelled`, `skipped` and `startup_failure` results
 - jobs that failed in every attempt, which are real failures
 - a push run and a pull request run on the same commit, because they are different events and can legitimately behave differently
+- a job that started only after another job of the same attempt had failed, such as an "all checks passed" job (these are listed under the report)
+- pull request checks of the title or labels, which pass on a re-run once someone fixes the pull request (also listed)
+
+A job stopped by `timeout-minutes` ends as `cancelled`. ciflakes reads GitHub's annotation on such jobs and counts the ones that timed out.
 
 Jobs are matched by their full name, including matrix values, so `test (node 20)` and `test (node 22)` are reported separately.
 
@@ -134,30 +138,39 @@ Machine-readable output:
 npx ciflakes my-org/my-repo --json > flaky.json
 ```
 
-<!-- TODO before release: replace with real --json output and keep this shape in sync with src/types.ts. -->
+<!-- TODO before release: replace with real --json output and keep this shape in sync with renderJson in src/report.ts. -->
 ```json
 {
   "repo": "my-org/my-repo",
-  "since": "2026-11-09T00:00:00Z",
-  "until": "2026-12-09T00:00:00Z",
+  "since": "2026-11-09T00:00:00.000Z",
+  "until": "2026-12-09T00:00:00.000Z",
   "runs": 2140,
   "jobs": [
     {
       "name": "e2e (chromium, shard 2/4)",
-      "workflow": "ci.yml",
+      "workflow": "CI",
       "executions": 333,
       "flakyFailures": 38,
-      "flakyRate": 0.114,
-      "wastedSeconds": 51720
+      "flakyRate": 0.114114,
+      "timeouts": 2,
+      "wastedSeconds": 51720,
+      "lastFailureAt": "2026-12-08T14:02:11Z",
+      "lastFailureUrl": "https://github.com/my-org/my-repo/actions/runs/123/job/456"
     }
   ],
+  "hiddenJobs": 0,
+  "summaryJobs": [],
+  "prCheckJobs": [],
   "totals": {
-    "reruns": 61,
+    "flakyFailures": 61,
+    "reruns": 55,
     "wastedSeconds": 74460,
     "medianWaitSeconds": 1380
   }
 }
 ```
+
+`jobs` leaves out jobs hidden by `--min-reruns` (counted in `hiddenJobs`), while `totals` cover all jobs. `summaryJobs` and `prCheckJobs` list the jobs left out of both.
 
 Markdown, for pasting into an issue or a team chat:
 
@@ -268,8 +281,8 @@ ciflakes has no config file. Everything is set by flags or environment variables
 |---|---|---|
 | `[owner/repo]` | from `git remote` | Repository to analyse |
 | `--days <n>` | `30` | Length of the period, counted back from now |
-| `--workflow <file>` | all | Only this workflow, for example `ci.yml` |
-| `--branch <name>` | all | Only runs on this branch |
+| `--workflow <file>` | all | Only this workflow: file name (`ci.yml`, which also finds `ci.yaml`), path or name. Repeat for more |
+| `--branch <name>` | all | Only runs on this branch. Repeat for more |
 | `--min-reruns <n>` | `1` | Hide jobs re-run fewer times than this |
 | `--trend` | off | Also fetch the previous period and show the change |
 | `--json` | off | Print JSON instead of the table |
@@ -286,6 +299,7 @@ The token is taken from the first of these that is set: `--token`, `GITHUB_TOKEN
 | `GITHUB_TOKEN`, `GH_TOKEN` | GitHub token |
 | `CIFLAKES_CACHE_DIR` | Cache location, default `~/.cache/ciflakes` |
 | `NO_COLOR` | Disable colours |
+| `FORCE_COLOR` | Use colours even when the output is not a terminal |
 
 ## Rate limits and caching
 

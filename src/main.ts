@@ -7,7 +7,8 @@ import { formatRepo, parseRepo } from "./repo.js";
 import { cancelledBeforePass, findFlakes, findTimeouts } from "./detect.js";
 import { fetchJobs, selectRuns } from "./jobs.js";
 import { computeMetrics, type JobMetrics } from "./metrics.js";
-import { renderReport } from "./report.js";
+import { filterRuns, listWorkflows, matchesWorkflow, type RunFilter } from "./filter.js";
+import { renderJson, renderMarkdown, renderReport } from "./report.js";
 import { fetchRuns } from "./runs.js";
 import { resolveToken, type ResolvedToken } from "./token.js";
 
@@ -34,18 +35,43 @@ export interface Io {
 
 export const HELP = `ciflakes ${pkg.version}
 
-Find GitHub Actions jobs that fail and then pass on the same commit.
+Find GitHub Actions jobs that fail and then pass on the same commit, and how
+much runner time they cost.
 
 Usage
-  ciflakes [owner/repo] [options]
+  ciflakes <owner/repo> [options]
+
+The repository can also be a GitHub URL, such as https://github.com/owner/repo.
 
 Options
-  --days <n>       How many days back to look (default: 30)
-  --token <token>  GitHub token (default: GITHUB_TOKEN, GH_TOKEN or \`gh auth token\`)
-  --no-cache       Ignore and don't write the local cache
-  --verbose        Print request counts and cache hits to stderr
-  -h, --help       Show this help
-  -v, --version    Show the version
+  --days <n>          How many days back to look, 1 to 400 (default: 30)
+  --workflow <file>   Only this workflow: file name (ci.yml), path or name.
+                      Repeat to include more than one
+  --branch <name>     Only runs on this branch. Repeat to include more than one
+  --min-reruns <n>    Hide jobs re-run fewer times than this (default: 1)
+  --json              Print JSON instead of the table
+  --markdown          Print a Markdown summary and table
+  --token <token>     GitHub token (default: GITHUB_TOKEN, GH_TOKEN or
+                      \`gh auth token\`)
+  --no-cache          Ignore and don't write the local cache
+  --verbose           Print request counts and cache hits to stderr
+  -h, --help          Show this help
+  -v, --version       Show the version
+
+A job is flaky when it fails and then passes on the same commit: in a re-run
+of the same workflow run, or, for push, merge_group and schedule events, in a
+later run of the same workflow.
+
+Examples
+  ciflakes my-org/my-repo
+  ciflakes my-org/my-repo --workflow ci.yml --days 14
+  ciflakes my-org/my-repo --branch main --min-reruns 3
+  ciflakes my-org/my-repo --json > flaky.json
+
+Environment
+  GITHUB_TOKEN, GH_TOKEN  GitHub token
+  CIFLAKES_CACHE_DIR      Cache location (default: ~/.cache/ciflakes)
+  NO_COLOR, FORCE_COLOR   Turn colors off or on
 `;
 
 const NO_TOKEN_WARNING =
@@ -64,6 +90,11 @@ export async function run(argv: string[], io: Io): Promise<number> {
         days: { type: "string" },
         "no-cache": { type: "boolean" },
         verbose: { type: "boolean" },
+        workflow: { type: "string", multiple: true },
+        branch: { type: "string", multiple: true },
+        "min-reruns": { type: "string" },
+        json: { type: "boolean" },
+        markdown: { type: "boolean" },
       },
     });
   } catch (err) {
@@ -87,6 +118,22 @@ export async function run(argv: string[], io: Io): Promise<number> {
   if (days === undefined) {
     io.stderr(`--days must be a whole number from 1 to ${MAX_DAYS}.\n`);
     return 2;
+  }
+
+  const minReruns = parseMinReruns(values["min-reruns"]);
+  if (minReruns === undefined) {
+    io.stderr("--min-reruns must be a whole number of at least 1.\n");
+    return 2;
+  }
+  if (values.json && values.markdown) {
+    io.stderr("Use either --json or --markdown, not both.\n");
+    return 2;
+  }
+  for (const [flag, list] of [["--workflow", values.workflow], ["--branch", values.branch]] as const) {
+    if (list?.some((v) => v.trim() === "")) {
+      io.stderr(`${flag} needs a value.\n`);
+      return 2;
+    }
   }
 
   const token = resolveToken({ flag: values.token, env: io.env, ghToken: io.ghToken });
@@ -116,7 +163,25 @@ export async function run(argv: string[], io: Io): Promise<number> {
     io.stderr(`"${positionals[0]}" is not a repository. Use owner/repo or a GitHub URL.\n`);
     return 2;
   }
-  return report(repo, days, token, { cache: !values["no-cache"], verbose: !!values.verbose }, io);
+  return report(
+    repo,
+    {
+      days,
+      filter: { workflows: values.workflow, branches: values.branch },
+      minReruns,
+      format: values.json ? "json" : values.markdown ? "markdown" : "table",
+    },
+    token,
+    { cache: !values["no-cache"], verbose: !!values.verbose },
+    io,
+  );
+}
+
+function parseMinReruns(value: string | undefined): number | undefined {
+  if (value === undefined) return 1;
+  if (!/^\d+$/.test(value)) return undefined;
+  const n = Number(value);
+  return n >= 1 ? n : undefined;
 }
 
 /**
@@ -174,7 +239,13 @@ function cacheReport(requests: number, stats: CacheStats | undefined, dir: strin
 type RepoRef = { owner: string; repo: string };
 
 /** Fetches runs, jobs and annotations for the period and works out the flakes and metrics. */
-async function analyze(client: ReturnType<typeof clientFor>["client"], repo: RepoRef, days: number, io: Io) {
+async function analyze(
+  client: ReturnType<typeof clientFor>["client"],
+  repo: RepoRef,
+  days: number,
+  io: Io,
+  filter: RunFilter = {},
+) {
   const until = io.now?.() ?? new Date();
   const since = new Date(until.getTime() - days * 86_400_000);
   const result = await fetchRuns(client, repo, {
@@ -184,7 +255,15 @@ async function analyze(client: ReturnType<typeof clientFor>["client"], repo: Rep
       ? (p) => io.stderr(`\r\x1b[KFetching runs: ${p.windowsDone}/${p.windowsTotal} periods, ${p.runs} runs`)
       : undefined,
   });
-  const selected = selectRuns(result.runs);
+  const runs = filterRuns(result.runs, filter);
+  if (io.isTTY) io.stderr("\r\x1b[K");
+  const workflows = filter.workflows ?? [];
+  if (workflows.length > 0 && result.runs.length > 0 && !result.runs.some((r) => workflows.some((w) => matchesWorkflow(r, w)))) {
+    throw new UsageError(
+      `No runs of ${workflows.join(", ")} in this period. Workflows with runs: ${listWorkflows(result.runs)}.`,
+    );
+  }
+  const selected = selectRuns(runs);
   const jobs = await fetchJobs(client, repo, selected, {
     onProgress: io.isTTY
       ? (done, total) => io.stderr(`\r\x1b[KFetching jobs: ${done}/${total} runs`)
@@ -194,29 +273,51 @@ async function analyze(client: ReturnType<typeof clientFor>["client"], repo: Rep
   const timeouts = await findTimeouts(client, repo, cancelledBeforePass(selected, jobs.jobs));
   if (io.isTTY) io.stderr("\r\x1b[K");
   const flakes = findFlakes(selected, jobs.jobs, timeouts.timedOut);
-  const metrics = computeMetrics(result.runs, jobs.jobs, flakes);
-  return { since, until, result, selected, jobs, timeouts, flakes, metrics };
+  const metrics = computeMetrics(runs, jobs.jobs, flakes);
+  return { since, until, result, runs, selected, jobs, timeouts, flakes, metrics };
 }
 
 function truncatedWarning(io: Io) {
   io.stderr("Some minutes had more than 1,000 runs, so the list is incomplete.\n");
 }
 
-async function report(repo: RepoRef, days: number, token: ResolvedToken, opts: RunOptions, io: Io): Promise<number> {
+/** A mistake in the arguments that only shows once the runs are known. */
+class UsageError extends Error {}
+
+interface ReportOptions {
+  days: number;
+  filter: RunFilter;
+  minReruns: number;
+  format: "table" | "json" | "markdown";
+}
+
+async function report(repo: RepoRef, o: ReportOptions, token: ResolvedToken, opts: RunOptions, io: Io): Promise<number> {
   const { client, stats, dir } = clientFor(token, opts, io);
   try {
-    const a = await analyze(client, repo, days, io);
-    io.stdout(
-      renderReport(
-        { repo: formatRepo(repo), days, runs: a.result.runs.length, metrics: a.metrics },
-        { color: useColor(io), width: io.stdoutIsTTY ? io.columns : undefined },
-      ),
-    );
+    const a = await analyze(client, repo, o.days, io, o.filter);
+    const input = { repo: formatRepo(repo), days: o.days, runs: a.runs.length, metrics: a.metrics };
+    if (o.format === "json") {
+      io.stdout(renderJson({ ...input, since: a.since, until: a.until, minReruns: o.minReruns }));
+    } else if (o.format === "markdown") {
+      io.stdout(renderMarkdown({ ...input, minReruns: o.minReruns }));
+    } else {
+      io.stdout(
+        renderReport(input, {
+          color: useColor(io),
+          width: io.stdoutIsTTY ? io.columns : undefined,
+          minReruns: o.minReruns,
+        }),
+      );
+    }
     if (opts.verbose) io.stderr(cacheReport(a.result.requests + a.jobs.requests + a.timeouts.requests, stats, dir));
     if (a.result.truncated) truncatedWarning(io);
     return 0;
   } catch (err) {
     if (io.isTTY) io.stderr("\r\x1b[K");
+    if (err instanceof UsageError) {
+      io.stderr(`${err.message}\n`);
+      return 2;
+    }
     io.stderr(`${describeError(err, token.source)}\n`);
     return 1;
   }
@@ -250,6 +351,8 @@ async function debugRuns(repo: RepoRef, days: number, token: ResolvedToken, opts
         `${t.medianRetryDelayMs === null ? "-" : `${minutes(t.medianRetryDelayMs)} min`}\n` +
         `left out as summary jobs: ${metrics.aggregates.length}` +
         (metrics.aggregates.length ? ` (${metrics.aggregates.map((m) => `${m.workflow} / ${m.job}`).join(", ")})` : "") +
+        `\nleft out as pull request checks: ${metrics.prChecks.length}` +
+        (metrics.prChecks.length ? ` (${metrics.prChecks.map((m) => `${m.workflow} / ${m.job}`).join(", ")})` : "") +
         "\n" +
         metrics.jobs.slice(0, 5).map(row).join(""),
     );

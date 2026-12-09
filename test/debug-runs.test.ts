@@ -18,7 +18,8 @@ describe("debug runs", () => {
     expect(r.stdout).toContain("flakes: 0 in 0 runs (0 re-run in the same run, 0 in a later run), 0 of them timeouts\n");
     expect(r.stdout).toContain(
       "counted: 0 flakes, 0 flaky failures, 0 retries, 0.0 min wasted, median wait before a retry -\n" +
-        "left out as summary jobs: 0\n",
+        "left out as summary jobs: 0\n" +
+        "left out as pull request checks: 0\n",
     );
     expect(r.stderr).toBe("");
   });
