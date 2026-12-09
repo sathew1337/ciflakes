@@ -124,6 +124,7 @@ describe("flags on the recorded sandbox", () => {
       hiddenJobs: 1,
       summaryJobs: [],
       prCheckJobs: [],
+      previous: null,
       totals: { flakyFailures: 4, reruns: 4, wastedSeconds: 81, medianWaitSeconds: 17 },
     });
   });

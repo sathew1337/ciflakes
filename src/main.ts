@@ -8,7 +8,7 @@ import { cancelledBeforePass, findFlakes, findTimeouts } from "./detect.js";
 import { fetchJobs, selectRuns } from "./jobs.js";
 import { computeMetrics, type JobMetrics } from "./metrics.js";
 import { filterRuns, listWorkflows, matchesWorkflow, type RunFilter } from "./filter.js";
-import { renderJson, renderMarkdown, renderReport } from "./report.js";
+import { renderJson, renderMarkdown, renderReport, type PreviousPeriod } from "./report.js";
 import { fetchRuns } from "./runs.js";
 import { resolveToken, type ResolvedToken } from "./token.js";
 
@@ -51,6 +51,10 @@ Options
   --min-reruns <n>    Hide jobs re-run fewer times than this (default: 1)
   --json              Print JSON instead of the table
   --markdown          Print a Markdown summary and table
+  --trend             Compare wasted time with the previous period of the
+                      same length, fetching it if the cache doesn't have it.
+                      Without this flag the comparison is shown only when the
+                      cache already has the whole previous period
   --token <token>     GitHub token (default: GITHUB_TOKEN, GH_TOKEN or
                       \`gh auth token\`)
   --no-cache          Ignore and don't write the local cache
@@ -66,6 +70,7 @@ Examples
   ciflakes my-org/my-repo
   ciflakes my-org/my-repo --workflow ci.yml --days 14
   ciflakes my-org/my-repo --branch main --min-reruns 3
+  ciflakes my-org/my-repo --days 7 --trend
   ciflakes my-org/my-repo --json > flaky.json
 
 Environment
@@ -95,6 +100,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
         "min-reruns": { type: "string" },
         json: { type: "boolean" },
         markdown: { type: "boolean" },
+        trend: { type: "boolean" },
       },
     });
   } catch (err) {
@@ -170,6 +176,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
       filter: { workflows: values.workflow, branches: values.branch },
       minReruns,
       format: values.json ? "json" : values.markdown ? "markdown" : "table",
+      trend: !!values.trend,
     },
     token,
     { cache: !values["no-cache"], verbose: !!values.verbose },
@@ -209,17 +216,19 @@ interface RunOptions {
   verbose: boolean;
 }
 
-function clientFor(token: ResolvedToken, opts: RunOptions, io: Io) {
+function clientFor(token: ResolvedToken, opts: RunOptions, io: Io, offline = false) {
   // stripHints sits right above the network, under the cache.
   const baseFetch = stripHints(io.fetch ?? globalThis.fetch);
   const dir = cacheDir(io.env, io.homedir);
-  const cached = opts.cache
-    ? createCachedFetch({ dir, fetch: baseFetch, now: () => io.now?.() ?? new Date() })
-    : undefined;
+  const cached =
+    opts.cache || offline
+      ? createCachedFetch({ dir, fetch: baseFetch, now: () => io.now?.() ?? new Date(), offline })
+      : undefined;
   const client = createClient({
     token: token.token,
     fetch: cached?.fetch ?? baseFetch,
-    warn: (m) => io.stderr(`${io.isTTY ? "\r\x1b[K" : ""}${m}\n`),
+    // An offline client only reads the cache, so it has nothing to warn about.
+    warn: offline ? () => {} : (m) => io.stderr(`${io.isTTY ? "\r\x1b[K" : ""}${m}\n`),
     retryDelayMs: io.retryDelayMs,
   });
   return { client, stats: cached?.stats, dir };
@@ -239,14 +248,21 @@ function cacheReport(requests: number, stats: CacheStats | undefined, dir: strin
 type RepoRef = { owner: string; repo: string };
 
 /** Fetches runs, jobs and annotations for the period and works out the flakes and metrics. */
+interface AnalyzeOptions {
+  filter?: RunFilter;
+  /** End of the period; now by default. */
+  until?: Date;
+  /** Fail when --workflow matches no run. Off for the previous period, where a new workflow had no runs yet. */
+  checkWorkflow?: boolean;
+}
+
 async function analyze(
   client: ReturnType<typeof clientFor>["client"],
   repo: RepoRef,
   days: number,
   io: Io,
-  filter: RunFilter = {},
+  { filter = {}, until = io.now?.() ?? new Date(), checkWorkflow = true }: AnalyzeOptions = {},
 ) {
-  const until = io.now?.() ?? new Date();
   const since = new Date(until.getTime() - days * 86_400_000);
   const result = await fetchRuns(client, repo, {
     since,
@@ -258,7 +274,7 @@ async function analyze(
   const runs = filterRuns(result.runs, filter);
   if (io.isTTY) io.stderr("\r\x1b[K");
   const workflows = filter.workflows ?? [];
-  if (workflows.length > 0 && result.runs.length > 0 && !result.runs.some((r) => workflows.some((w) => matchesWorkflow(r, w)))) {
+  if (checkWorkflow && workflows.length > 0 && result.runs.length > 0 && !result.runs.some((r) => workflows.some((w) => matchesWorkflow(r, w)))) {
     throw new UsageError(
       `No runs of ${workflows.join(", ")} in this period. Workflows with runs: ${listWorkflows(result.runs)}.`,
     );
@@ -289,13 +305,61 @@ interface ReportOptions {
   filter: RunFilter;
   minReruns: number;
   format: "table" | "json" | "markdown";
+  /** Fetch the previous period if the cache doesn't have it. */
+  trend: boolean;
+}
+
+/**
+ * The previous period of the same length. With --trend it is fetched like
+ * the current one. Without it, it is read from the cache alone, and left out
+ * if anything is missing there, so a partial period never shows as a trend.
+ */
+async function previousPeriod(
+  repo: RepoRef,
+  o: ReportOptions,
+  until: Date,
+  token: ResolvedToken,
+  opts: RunOptions,
+  io: Io,
+  client: ReturnType<typeof clientFor>["client"],
+): Promise<{ period: PreviousPeriod | null; requests: number }> {
+  const summary = (a: Awaited<ReturnType<typeof analyze>>): PreviousPeriod => ({
+    since: a.since,
+    until: a.until,
+    runs: a.runs.length,
+    flakyFailures: a.metrics.totals.flakyFailures,
+    wastedMs: a.metrics.totals.wastedMs,
+  });
+  if (o.trend) {
+    const a = await analyze(client, repo, o.days, io, { filter: o.filter, until, checkWorkflow: false });
+    return { period: summary(a), requests: a.result.requests + a.jobs.requests + a.timeouts.requests };
+  }
+  if (!opts.cache) return { period: null, requests: 0 };
+  const offline = clientFor(token, opts, { ...io, isTTY: false }, true);
+  try {
+    const a = await analyze(offline.client, repo, o.days, { ...io, isTTY: false }, {
+      filter: o.filter,
+      until,
+      checkWorkflow: false,
+    });
+    return { period: offline.stats!.missed === 0 ? summary(a) : null, requests: 0 };
+  } catch {
+    return { period: null, requests: 0 };
+  }
 }
 
 async function report(repo: RepoRef, o: ReportOptions, token: ResolvedToken, opts: RunOptions, io: Io): Promise<number> {
   const { client, stats, dir } = clientFor(token, opts, io);
   try {
-    const a = await analyze(client, repo, o.days, io, o.filter);
-    const input = { repo: formatRepo(repo), days: o.days, runs: a.runs.length, metrics: a.metrics };
+    const a = await analyze(client, repo, o.days, io, { filter: o.filter });
+    const previous = await previousPeriod(repo, o, a.since, token, opts, io, client);
+    const input = {
+      repo: formatRepo(repo),
+      days: o.days,
+      runs: a.runs.length,
+      metrics: a.metrics,
+      previous: previous.period,
+    };
     if (o.format === "json") {
       io.stdout(renderJson({ ...input, since: a.since, until: a.until, minReruns: o.minReruns }));
     } else if (o.format === "markdown") {
@@ -309,7 +373,9 @@ async function report(repo: RepoRef, o: ReportOptions, token: ResolvedToken, opt
         }),
       );
     }
-    if (opts.verbose) io.stderr(cacheReport(a.result.requests + a.jobs.requests + a.timeouts.requests, stats, dir));
+    if (opts.verbose) {
+      io.stderr(cacheReport(a.result.requests + a.jobs.requests + a.timeouts.requests + previous.requests, stats, dir));
+    }
     if (a.result.truncated) truncatedWarning(io);
     return 0;
   } catch (err) {
