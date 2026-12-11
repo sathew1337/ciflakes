@@ -21,6 +21,7 @@ export async function capture(argv: string[], io: Partial<Io> = {}): Promise<Cap
     env: {},
     homedir: tempCacheDir,
     ghToken: () => undefined,
+    gitRemotes: () => undefined,
     retryDelayMs: 0,
     ...io,
     stdout: (t) => (stdout += t),

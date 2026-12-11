@@ -4,6 +4,8 @@
 [![CI](https://github.com/sathew1337/ciflakes/actions/workflows/ci.yml/badge.svg)](https://github.com/sathew1337/ciflakes/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
+English | [简体中文](README.zh-CN.md)
+
 Find the GitHub Actions jobs that fail, get re-run, and pass on the same commit, and see how much CI time they cost.
 
 ciflakes reads the run history your repository already has. You don't need to add config, create an account or change your workflows.
@@ -104,6 +106,15 @@ npx ciflakes vitejs/vite
 ```
 
 `owner/repo` is the part of the repository's GitHub URL after `github.com/`.
+
+Inside a clone of a GitHub repository you can leave it out:
+
+```sh
+cd my-repo
+npx ciflakes
+```
+
+ciflakes then reads the repository from `git remote`: `origin` first, then `upstream`, then any other remote on github.com. It prints which one it used.
 
 The first run on a busy repository can take a minute or two. Later runs read most responses from the local cache and finish in seconds.
 
@@ -323,7 +334,7 @@ ciflakes has no config file. Everything is set by flags or environment variables
 
 | Flag | Default | Description |
 |---|---|---|
-| `owner/repo` | required | Repository to analyse |
+| `owner/repo` | from `git remote` | Repository to analyse. Needed only outside a clone of a GitHub repository |
 | `--days <n>` | `30` | Length of the period, counted back from now |
 | `--workflow <file>` | all | Only this workflow: file name (`ci.yml`, which also finds `ci.yaml`), path or name. Repeat for more |
 | `--branch <name>` | all | Only runs on this branch. Repeat for more |
@@ -359,7 +370,6 @@ Run with `--verbose` to see how many requests were made and how many came from t
 ## What ciflakes does not do
 
 - It doesn't find flaky **tests** inside a job, only flaky **jobs**. Test-level detection needs JUnit reports or log parsing and is planned.
-- It doesn't read the repository from `git remote` yet. Pass `owner/repo` every time.
 - It doesn't count a job as flaky when the later pass came from another pull request run on the same commit, because the title, labels or base branch may have changed in between.
 - `RUNS` is exact only for runs that had a re-run or a mixed result. Every other completed run of the workflow is assumed to have run the job once, so for a job that runs only sometimes, `RUNS` can be too high and `RATE` a little low.
 - It doesn't work with GitHub Enterprise Server.
