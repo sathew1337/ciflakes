@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/sathew1337/ciflakes/main/docs/banner-dark.png">
+  <img alt="ciflakes: find the GitHub Actions jobs that fail, pass on re-run, and waste CI hours" src="https://raw.githubusercontent.com/sathew1337/ciflakes/main/docs/banner-light.png" width="100%">
+</picture>
+
 # ciflakes
 
 [![npm](https://img.shields.io/npm/v/ciflakes)](https://www.npmjs.com/package/ciflakes)
@@ -121,6 +126,11 @@ The first run on a busy repository can take a minute or two. Later runs read mos
 ## How ciflakes decides a job is flaky
 
 A job counts as flaky when it fails and then passes **on the same commit**. ciflakes looks for two patterns:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/sathew1337/ciflakes/main/docs/how-it-works-dark.png">
+  <img alt="Three cases. Re-run of the same run: attempt 1 fails, attempt 2 passes, counted as flaky. Another run on the same commit: run 1 fails, run 2 passes, counted as flaky. The job fails in every attempt: a real failure, not counted." src="https://raw.githubusercontent.com/sathew1337/ciflakes/main/docs/how-it-works-light.png" width="100%">
+</picture>
 
 1. **Re-run of the same workflow run.** Attempt 1 of a job ends in `failure` or `timed_out`, and a later attempt of the same run ends in `success`. This is what happens when someone clicks "Re-run failed jobs".
 2. **Another run on the same commit.** Two runs of the same workflow, triggered by the same event, on the same `head_sha`. The earlier one has a failed job, and the later one has the same job passing. This is what happens when someone re-triggers a workflow manually or pushes the same commit again. It applies to `push`, `merge_group` and `schedule` runs only: a `pull_request` run tests a merge with the base branch and can depend on the title or labels, so a later pass can have a real reason.

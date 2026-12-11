@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/sathew1337/ciflakes/main/docs/banner-dark.png">
+  <img alt="ciflakes：找出 GitHub Actions 里失败后重新运行又通过、浪费 CI 时间的作业" src="https://raw.githubusercontent.com/sathew1337/ciflakes/main/docs/banner-light.png" width="100%">
+</picture>
+
 # ciflakes
 
 [![npm](https://img.shields.io/npm/v/ciflakes)](https://www.npmjs.com/package/ciflakes)
@@ -123,6 +128,11 @@ npx ciflakes
 ## ciflakes 如何判定作业不稳定
 
 一个作业**在同一个提交上**先失败、后通过，就算不稳定。ciflakes 查找两种模式：
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/sathew1337/ciflakes/main/docs/how-it-works-dark.png">
+  <img alt="三种情况。同一次运行被重新运行：第 1 次尝试失败，第 2 次通过，算作不稳定。同一个提交上的另一次运行：第一次运行失败，第二次通过，算作不稳定。每次尝试都失败：是真正的失败，不计入。" src="https://raw.githubusercontent.com/sathew1337/ciflakes/main/docs/how-it-works-light.png" width="100%">
+</picture>
 
 1. **同一次工作流运行被重新运行。** 作业的第 1 次尝试以 `failure` 或 `timed_out` 结束，同一次运行里后面的某次尝试以 `success` 结束。有人点 “Re-run failed jobs” 时就是这种情况。
 2. **同一个提交上的另一次运行。** 同一个工作流、由同一种事件触发、`head_sha` 相同的两次运行。较早的那次有一个作业失败，较晚的那次同一个作业通过。有人手动重新触发工作流，或者把同一个提交再推送一次时就是这种情况。这条规则只用于 `push`、`merge_group` 和 `schedule` 运行：`pull_request` 运行测试的是与基础分支合并后的结果，还可能取决于标题或标签，所以后来的通过可能有正当原因。
