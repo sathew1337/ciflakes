@@ -8,6 +8,7 @@ import { describeError } from "./errors.js";
 import { analyzeRepo, UsageError, type AnalyzeOptions } from "./analyze.js";
 import { createClient, getRateLimit, type Client } from "./github.js";
 import { formatRepo, parseRepo, type Repo } from "./repo.js";
+import { gitRemotes, pickRemote, type DetectedRepo } from "./remote.js";
 import { fetchJobs } from "./jobs.js";
 import type { JobMetrics } from "./metrics.js";
 import type { RunFilter } from "./filter.js";
@@ -35,6 +36,8 @@ export interface Io {
   columns?: number;
   /** Injected in tests. */
   writeFile?: (path: string, data: string) => Promise<void>;
+  /** Output of `git remote -v`, or undefined outside a git repository. Injected in tests. */
+  gitRemotes?: () => string | undefined;
 }
 
 export const HELP = `ciflakes ${pkg.version}
@@ -43,9 +46,11 @@ Find GitHub Actions jobs that fail and then pass on the same commit, and how
 much runner time they cost.
 
 Usage
-  ciflakes <owner/repo> [options]
+  ciflakes [owner/repo] [options]
 
 The repository can also be a GitHub URL, such as https://github.com/owner/repo.
+Inside a git repository you can leave it out: ciflakes reads it from the
+"origin" remote, then "upstream", then any other remote on github.com.
 
 Options
   --days <n>          How many days back to look, 1 to 400 (default: 30)
@@ -74,6 +79,7 @@ of the same workflow run, or, for push, merge_group and schedule events, in a
 later run of the same workflow.
 
 Examples
+  ciflakes
   ciflakes my-org/my-repo
   ciflakes my-org/my-repo --workflow ci.yml --days 14
   ciflakes my-org/my-repo --branch main --min-reruns 3
@@ -124,9 +130,22 @@ export async function run(argv: string[], io: Io): Promise<number> {
     return 0;
   }
 
-  if (values.help || positionals.length === 0) {
+  if (values.help) {
     io.stdout(HELP);
     return 0;
+  }
+
+  let detected: DetectedRepo | undefined;
+  if (positionals.length === 0) {
+    detected = pickRemote((io.gitRemotes ?? gitRemotes)() ?? "");
+    if (!detected) {
+      if (argv.length === 0) {
+        io.stdout(HELP);
+        return 0;
+      }
+      io.stderr("No repository given, and this directory has no git remote on github.com. Pass owner/repo.\n");
+      return 2;
+    }
   }
 
   const days = parseDays(values.days);
@@ -177,11 +196,12 @@ export async function run(argv: string[], io: Io): Promise<number> {
     io.stderr(`Expected one repository, got ${positionals.length}.\nRun "ciflakes --help" for usage.\n`);
     return 2;
   }
-  const repo = parseRepo(positionals[0]!);
+  const repo = detected ? detected.repo : parseRepo(positionals[0]!);
   if (!repo) {
     io.stderr(`"${positionals[0]}" is not a repository. Use owner/repo or a GitHub URL.\n`);
     return 2;
   }
+  if (detected) io.stderr(`Using ${formatRepo(repo)} from the "${detected.remote}" git remote.\n`);
   return report(
     repo,
     {

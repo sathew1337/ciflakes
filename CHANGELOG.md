@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (2026-12-11)
+
+- Inside a clone of a GitHub repository, `ciflakes` works without `owner/repo`. It reads the repository from `git remote`: `origin` first, then `upstream`, then any other remote on github.com, and prints which one it used. HTTPS, SSH and `git://` URLs are understood. Remotes on other hosts are skipped.
+- With no arguments and no GitHub remote, `ciflakes` still prints the help. With flags only, it asks for `owner/repo` and exits with code 2.
+- The README is also available in Simplified Chinese.
+
 ## 0.1.0 (2026-12-09)
 
 First release.

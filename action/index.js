@@ -1354,7 +1354,7 @@ import { appendFile, readFile as readFile2 } from "fs/promises";
 // package.json
 var package_default = {
   name: "ciflakes",
-  version: "0.1.0",
+  version: "0.2.0",
   description: "Find the GitHub Actions jobs that fail, get re-run, and pass on the same commit, and see how much CI time they cost.",
   keywords: [
     "github-actions",
